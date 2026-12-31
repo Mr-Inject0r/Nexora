@@ -43,6 +43,10 @@ Synapse manages accounts and delivers messages. Nexora is the app you use to cha
 
 ## Downloads
 
+**[Try the React Native Android preview](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.2.0-beta.1/Nexora-ReactNative-android.apk)** · [SHA-256](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.2.0-beta.1/Nexora-ReactNative-android.apk.sha256) · [Build and limitations](mobile/README.md)
+
+Chat, search, replies and reactions now use React Native. Sign-in, sync, encryption and advanced tools still use the bundled Matrix client. This debug-signed preview upgrades the previous Android app. Use a test account.
+
 **[0.1.0 Beta 1](https://github.com/Mr-Inject0r/Nexora/releases/tag/v0.1.0-beta.1)** is a preview for testing. The Android build uses a debug signature and the Windows executables are unsigned. Use a test account.
 
 | Platform | Download | Requirements |
@@ -53,7 +57,7 @@ Synapse manages accounts and delivers messages. Nexora is the app you use to cha
 | Windows portable | [x64](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-win-x64.zip) · [ARM64](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-win-arm64.zip) · [x86](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-win-x86.zip) | .NET Framework 4.8.1 and WebView2 Runtime |
 | Web and PWA | [Self-hosted web ZIP](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-web.zip) | HTTPS origin and a modern browser |
 
-For Setup use the separate checksum above. Compare the other downloads with [SHA256SUMS.txt](SHA256SUMS.txt) using `Get-FileHash` or `sha256sum`. The desktop and Android apps bundle the web UI. Background notifications and external sign-in redirects can differ from a browser.
+Use the dedicated checksums above for Setup and the React Native preview. Compare the other downloads with [SHA256SUMS.txt](SHA256SUMS.txt) using `Get-FileHash` or `sha256sum`. The desktop and Android apps bundle the web UI. Background notifications and external sign-in redirects can differ from a browser.
 
 The GitHub Pages demo shares its browser origin with other projects under mr-inject0r.github.io. Use a dedicated origin for sensitive accounts.
 

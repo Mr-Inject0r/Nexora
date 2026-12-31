@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' version '9.2.1' }
+android {
+    namespace 'app.matrixchat.mobile'
+    ndkVersion '28.2.13676358'
+    buildFeatures { prefab true }
+    externalNativeBuild { cmake { path 'CMakeLists.txt'; version '3.22.1' } }
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.matrixchat.mobile'
+        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_shared' } }
+        minSdk 26
+        targetSdk 35
+        versionCode 1123206
+        versionName '0.2.0-beta.1'
+        ndk { abiFilters 'armeabi-v7a','arm64-v8a','x86','x86_64' }
+    }
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    packaging { jniLibs { useLegacyPackaging true } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'com.facebook.react:react-android:0.87.1'
+    implementation 'com.facebook.hermes:hermes-android:250829098.0.17'
+}

@@ -1,0 +1,15 @@
+/* Native chrome provides navigation. Let only the form or dialog scroll. */
+.mx_AuthPage.mx_AuthPage_form { min-height: 0; height: 100%; padding: 56px 12px 10px; overscroll-behavior: contain; }
+.mx_AuthPage.mx_AuthPage_form .mx_AuthPage_modalContent { padding: 16px; }
+.mx_AuthPage.mx_AuthPage_form .mx_AuthPage_theme { top: 5px; right: 12px; width: 44px; height: 44px; }
+.mx_AuthPage.mx_AuthPage_form .mx_AuthBody_language { top: -50px; }
+.mx_AuthPage.mx_AuthPage_form .mx_AuthHeaderLogo { width: 58px; margin-bottom: 10px; }
+.mx_AuthPage.mx_AuthPage_form .mx_ServerPicker { margin-bottom: 16px; }
+.mx_AuthPage.mx_AuthPage_form .mx_AuthBody h1 { font-size: 21px; margin-bottom: 8px; }
+.mx_AuthPage.mx_AuthPage_form .mx_Login_submit { height: 48px; margin: 14px 0 10px; }
+.mx_AuthPage.mx_AuthPage_form .mx_AuthFooter { display:none; }
+.mx_MatrixChat .mx_SendMessageComposer .mx_BasicMessageComposer .mx_BasicMessageComposer_input { max-height:clamp(44px,18dvh,140px); }
+@media (max-height: 600px) {
+    .mx_AuthPage.mx_AuthPage_form .mx_AuthHeaderLogo { display:none; }
+    .mx_AuthPage.mx_AuthPage_form .mx_AuthPage_modalContent { padding:12px; }
+}

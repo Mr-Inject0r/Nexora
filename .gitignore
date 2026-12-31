@@ -14,3 +14,13 @@ __pycache__/
 *.jks
 self-host/.env
 self-host/data/
+mobile/node_modules/
+mobile/android/.gradle/
+mobile/android/.kotlin/
+mobile/android/**/build/
+mobile/android/build/
+mobile/android/local.properties
+mobile/android/app/src/main/assets/
+mobile/android/app/src/main/res/
+
+/mobile/android/app/.cxx/
