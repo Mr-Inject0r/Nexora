@@ -4,14 +4,16 @@ android {
     ndkVersion '28.2.13676358'
     buildFeatures { prefab true }
     externalNativeBuild { cmake { path 'CMakeLists.txt'; version '3.22.1' } }
+    sourceSets.main.assets.srcDirs = ['src/native/assets']
+    sourceSets.main.res.srcDir 'src/native/res'
     compileSdk 36
     defaultConfig {
-        applicationId 'app.matrixchat.mobile'
+        applicationId 'app.matrixchat.nexora'
         externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_shared' } }
         minSdk 26
         targetSdk 35
-        versionCode 1123206
-        versionName '0.2.0-beta.1'
+        versionCode 1123207
+        versionName '0.3.0-beta.1'
         ndk { abiFilters 'armeabi-v7a','arm64-v8a','x86','x86_64' }
     }
     buildTypes { release { signingConfig signingConfigs.debug } }
@@ -22,6 +24,8 @@ android {
     }
 }
 dependencies {
+    implementation 'org.matrix.rustcomponents:sdk-android:26.07.28'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
     implementation 'com.facebook.react:react-android:0.87.1'
     implementation 'com.facebook.hermes:hermes-android:250829098.0.17'
 }

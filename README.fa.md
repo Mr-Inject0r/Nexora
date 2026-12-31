@@ -55,9 +55,21 @@
 
 ## دانلود و نصب
 
-**[دانلود نسخهٔ آزمایشی اندروید با React Native](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.2.0-beta.1/Nexora-ReactNative-android.apk)** · [بررسی فایل](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.2.0-beta.1/Nexora-ReactNative-android.apk.sha256) · [راهنمای ساخت و محدودیت‌ها](mobile/README.fa.md)
+**[دانلود نکسورا ۰٫۳ برای اندروید (نسخهٔ آزمایشی)](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.3.0-beta.1/Nexora-Native-android.apk)** · [بررسی فایل](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.3.0-beta.1/Nexora-Native-android.apk.sha256) · [راهنمای ساخت و محدودیت‌ها](mobile/README.fa.md)
 
-حالا فهرست گفت‌وگوها، جست‌وجو، نوشتن پیام، پاسخ و واکنش با React Native اجرا می‌شوند. ورود به حساب، همگام‌سازی، رمزنگاری و امکانات پیشرفته همچنان به عهدهٔ کلاینت داخلی ماتریکس است. این نسخه با امضای توسعه روی نسخهٔ قبلی نصب می‌شود. برای امتحان کردنش از حساب آزمایشی استفاده کنید.
+<p align="center">
+  <img src="assets/screens/native-conversations.png" width="29%" alt="گفت‌وگوها">
+  <img src="assets/screens/native-chat-light.png" width="29%" alt="گفت‌وگو در حالت روشن">
+  <img src="assets/screens/native-chat-dark.png" width="29%" alt="گفت‌وگو در حالت تاریک">
+</p>
+
+تصویرهای نسخهٔ آزمایشی اندروید با پیام‌های ساختگی در شبیه‌ساز.
+
+نکسورا برای اندروید حالا مستقیم به سرور ماتریکس وصل می‌شود و از WebView استفاده نمی‌کند. اگر سرور برای احراز هویت صفحهٔ خودش را داشته باشد، برنامه مرورگر گوشی را باز می‌کند.
+
+**نسخهٔ قبلی را پاک نکنید.** نسخهٔ جدید جداگانه نصب می‌شود. برای دسترسی به پیام‌های رمزگذاری‌شدهٔ قبلی به کلید بازیابی نیاز دارید. این نسخه با امضای توسعه منتشر شده و هنوز تماس، پیام صوتی و اعلان پوش در پس‌زمینه ندارد. برای امتحان کردنش از حساب آزمایشی استفاده کنید.
+
+[دانلود نسخهٔ قبلی ۰٫۲](https://github.com/Mr-Inject0r/Nexora/releases/tag/v0.2.0-beta.1)
 
 ### اندروید
 

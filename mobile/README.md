@@ -2,13 +2,19 @@
 
 [فارسی](README.fa.md)
 
-The main screens use React Native 0.87.1 with Hermes. Sign-in, account creation, encryption, sync, attachments, calls and advanced tools still use the bundled Element client in an Android WebView. The local message channel passes room summaries, recent message content and user actions between the two interfaces. Use the menu or the chat title for the full client, including older history. The native list shows up to 150 recent messages from the loaded timeline. Read markers are handled in the full client.
+This preview uses React Native 0.87.1 with Hermes, Kotlin and the [Matrix Rust SDK](https://github.com/matrix-org/matrix-rust-sdk) via the Android bindings (26.07.28). The app has no embedded browser. The SDK talks to the homeserver directly using Matrix sync v2. The app stores the session and database password using Android Keystore. OAuth and SSO use the system browser, with the result passed to the SDK.
 
-This is a preview signed with the Android development key. Keep a recovery key before changing installations. Do not uninstall an existing client just to resolve a signing conflict.
+## Before installing
+
+The package name is `app.matrixchat.nexora`. It installs beside the previous `app.matrixchat.mobile` package. **Keep the old client and your recovery key.** There is no automatic transfer of sessions, drafts or room keys. The release variant uses a development signature. Use a test account.
+
+Choose your server (matrix.org by default), then use an available sign-in method. Account creation is available for OAuth servers advertising the create prompt. The menu offers history recovery with your Matrix recovery key. Tap the pencil for a direct conversation or to join a room by alias. Swipe left to reply and hold for message actions. Attachments are limited to 16 MiB. Read receipts use the private Matrix receipt type.
+
+This is an Android preview. Calls, voice recording, background push notifications, interactive device verification, advanced moderation, spaces and full Element feature parity are not included. The layout follows the classic two-line [Telegram Android dialog list](https://github.com/TelegramMessenger/Telegram-Android/blob/6121048fa20114a8a44534ffad0758a5587be63d/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java). It uses Nexora artwork and [Lucide icons](LICENSE-Lucide.txt). The [Android certificate verifier](https://github.com/element-hq/element-x-android/blob/develop/libraries/matrix/impl/src/main/kotlin/org/rustls/platformverifier/CertificateVerifier.kt) retains its MIT notice.
 
 ## Build
 
-Use Node 22.22+ or 24, npm, Python 3 with fonttools and brotli, JDK 17, Gradle 9.4.1, Android SDK 36, CMake 3.22.1 and NDK 28.2.13676358. Set ANDROID_HOME and JAVA_HOME. Place [Nexora-web.zip](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-web.zip) in the repository root. From this directory run each command in order.
+Use Node 22.22+ or 24, npm, Python 3 with fonttools and brotli, JDK 17, Gradle 9.4.1, Android SDK 36, CMake 3.22.1 and NDK 28.2.13676358. Set ANDROID_HOME and JAVA_HOME. Run from this directory in a fresh checkout.
 
 ```sh
 npm ci --ignore-scripts
@@ -19,4 +25,4 @@ cd android
 gradle :app:assembleRelease
 ```
 
-Find the preview under `android/app/build/outputs/apk/release/`. The Gradle release variant currently selects the local debug signing configuration. For distribution use your own protected release signing configuration. Generated assets are ignored by Git. Repeat preparation and bundling after changing the corresponding sources.
+Find the universal APK under `android/app/build/outputs/apk/release/`. The native sources, icons and bundled JS are independent of the web distribution. Repeat preparation and bundling after changing resources or JavaScript. Replace the development signing configuration for production distribution.

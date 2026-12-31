@@ -1,6 +1,7 @@
 package app.matrixchat.mobile
 
 import android.app.Application
+import org.matrix.rustcomponents.sdk.*
 import com.facebook.react.*
 import com.facebook.react.bridge.*
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint
@@ -17,6 +18,7 @@ class Nexora : Application(), ReactApplication {
 
     override fun onCreate() {
         super.onCreate()
+        initPlatform(TracingConfiguration(LogLevel.ERROR, emptyList(), emptyList(), false, null, null), false)
         SoLoader.init(this, OpenSourceMergedSoMapping)
         DefaultNewArchitectureEntryPoint.load()
     }
@@ -31,18 +33,20 @@ class MatrixPackage : ReactPackage {
 class MatrixPanel(private val context: ReactApplicationContext) : ReactContextBaseJavaModule(context) {
     override fun getName() = "MatrixPanel"
 
+    private val engine = MatrixEngine(context)
+
     @ReactMethod
-    fun command(payload: String) {
-        context.runOnUiQueueThread {
-            (context.currentActivity as? MainActivity)?.command(payload)
-        }
+    fun command(payload: String) = engine.command(payload)
+
+    override fun invalidate() {
+        engine.close()
+        super.invalidate()
     }
 
     @ReactMethod
-    fun panel(visible: Boolean) {
-        context.runOnUiQueueThread {
-            (context.currentActivity as? MainActivity)?.showPanel(visible)
-        }
+    fun theme(dark: Boolean, remember: Boolean) {
+        if (remember) context.getSharedPreferences("ui", 0).edit().putBoolean("dark", dark).apply()
+        context.runOnUiQueueThread { (context.currentActivity as? MainActivity)?.theme(dark) }
     }
 
     @ReactMethod

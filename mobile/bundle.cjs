@@ -11,7 +11,7 @@ Metro.runBuild(config, {
   platform: "android",
   dev: false,
   minify: true,
-  bundleOut: path.join(root, "android/app/src/main/assets/index.android.bundle"),
+  bundleOut: path.join(root, "android/app/src/native/assets/index.android.bundle"),
 }).catch((e) => {
   console.error(e);
   process.exitCode = 1;
