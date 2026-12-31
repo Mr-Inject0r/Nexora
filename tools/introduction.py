@@ -26,27 +26,36 @@ def introduction(lang, web=False):
 
     block("h2", t("Why use Nexora?", "چرا نکسورا؟"))
     block("p", t(
-        "You can choose a chat app that feels natural in Persian without asking everyone else to switch. Nexora brings right-to-left menus, the Vazir font and a familiar Telegram-style layout to the web, Android and Windows. It builds on Element Web, an open-source app for the Matrix network.",
-        "اگر فارسی می‌نویسید، با نکسورا می‌توانید در محیطی راست‌چین، با فونت وزیر و چیدمانی آشنا شبیه تلگرام گفتگو کنید، حتی اگر دیگران برنامهٔ دیگری را ترجیح بدهند. نکسورا برای وب، اندروید و ویندوز عرضه شده و بر پایهٔ نسخهٔ وب المنت (Element)، یک پیام‌رسان متن‌باز برای شبکهٔ ماتریکس، ساخته شده است."))
-    block("h2", t("Who runs the network?", "چه کسی شبکه را اداره می‌کند؟"))
+        "You can switch to Nexora without asking your friends to switch with you. If you already use Element, sign in with the same Matrix account on the same server. Your groups are still there, and your friends can keep using Element.",
+        "شما در نکسورا پیام می‌دهید و دوستتان در المنت جواب می‌دهد. برای عوض کردن پیام‌رسان لازم نیست گروه تازه‌ای بسازید یا از بقیه بخواهید برنامه‌شان را عوض کنند. اگر از المنت استفاده می‌کنید، با همان حساب ماتریکس به همان سرور وصل شوید."))
     block("p", t(
-        "Matrix is decentralized. Like email, it lets independent providers exchange messages. You choose who hosts your account. For example, your team can issue accounts on its own domain while a contractor joins the same conversation from another server using Element. Both servers must allow this connection, called federation.",
-        "ماتریکس (Matrix) شبکه‌ای غیرمتمرکز است. مثل ایمیل، چندین سرویس مستقل می‌توانند با هم پیام ردوبدل کنند. انتخاب میزبان حساب با شماست. مثلاً تیم شما می‌تواند روی دامنهٔ خودش حساب بسازد و یک همکار بیرونی با حساب سرور دیگری از طریق المنت به همان گفتگو بپیوندد. به این ارتباط «فدراسیون» می‌گویند و هر دو سرور باید آن را مجاز بدانند."))
-    block("h2", t("Who can read my messages?", "چه کسی می‌تواند پیام‌هایم را بخواند؟"))
+        "Element is an open-source messaging app for the Matrix network. We built Nexora on its web version and adapted the layout for Persian readers. Choose Persian for right-to-left menus and chats in the Vazir font. The layout takes inspiration from Telegram, but Telegram accounts and messages do not transfer.",
+        "المنت یک پیام‌رسان متن‌باز برای شبکهٔ ماتریکس است. نکسورا را بر پایهٔ نسخهٔ وب المنت ساخته‌ایم و در طراحی‌اش از تلگرام الهام گرفته‌ایم. با انتخاب زبان فارسی، منوها و فهرست گفت‌وگوها راست‌چین می‌شوند و پیام‌ها را با قلم وزیر می‌خوانید. حساب و پیام‌های تلگرام به نکسورا منتقل نمی‌شوند."))
+    block("h2", t("Do I need my own server?", "برای شروع باید سرور داشته باشم؟"))
     block("p", t(
-        "In rooms with end-to-end encryption enabled, messages are encrypted on the sending device and decrypted on participating devices. The servers cannot read the encrypted text. Check encryption before sharing sensitive information, verify the other person’s device and store your recovery key somewhere private.",
-        "در گفتگوهایی که رمزنگاری سرتاسری فعال است، متن پیام روی دستگاه فرستنده رمز می‌شود و روی دستگاه‌های اعضای گفتگو باز می‌شود. سرورها نمی‌توانند متن رمز‌شده را بخوانند. پیش از ارسال اطلاعات حساس، وضعیت رمزنگاری را بررسی کنید، دستگاه طرف مقابل را تأیید کنید و کلید بازیابی‌تان را در جای امنی نگه دارید."))
+        "No. Choose a public server. Check who runs it and whether you need an invitation to sign up. Matrix is decentralized, which means independent providers can connect to one another, much like email services do.",
+        "نه، می‌توانید روی یکی از سرورهای عمومی ماتریکس حساب بسازید. موقع انتخاب سرور، ببینید چه کسی آن را اداره می‌کند و آیا ثبت‌نام برای همه باز است یا به دعوت‌نامه نیاز دارید."))
     block("p", t(
-        "Servers can still see details such as room membership and message times. In a shared room, other participating servers may store copies of messages, encrypted if the room uses encryption. Anyone who can read a message can also share it.",
-        "سرورها همچنان ممکن است بدانند چه کسانی عضو گفتگو هستند و چه زمانی پیام فرستاده‌اند. اگر اعضا از سرورهای مختلفی باشند، نسخه‌ای از پیام‌ها ممکن است روی آن سرورها هم ذخیره شود. در گفتگوی رمزنگاری‌شده این نسخه‌ها هم رمز شده‌اند. هر گیرنده همچنان می‌تواند محتوای پیام را با دیگران به اشتراک بگذارد."))
-    block("h2", t("Use an existing account or host your own server", "با حساب فعلی وارد شوید یا سرور خودتان را بسازید"))
+        "For example, your team can host accounts on its own domain. A contractor can join a project discussion with an account from another server if both servers allow this connection, called federation.",
+        "ماتریکس مثل ایمیل غیرمتمرکز است. مثلاً اگر شرکتتان سرور خودش را داشته باشد، باز هم می‌توانید همکاری را که روی سرور دیگری حساب دارد به گروه پروژه دعوت کنید. به این ارتباط بین سرورها «فدراسیون» می‌گویند. هر دو سرور باید اجازهٔ این ارتباط را بدهند."))
+    block("h2", t("Can the server read my messages?", "آیا مدیر سرور می‌تواند پیام‌هایم را بخواند؟"))
     block("p", t(
-        "Already use Element? Sign in with the same Matrix account and server. New to Matrix? Pick a provider that accepts new accounts. You can use Nexora without running a server. Telegram accounts and chats do not transfer.",
-        "اگر از المنت استفاده می‌کنید، با همان حساب ماتریکس و همان سرور وارد شوید. برای ساخت حساب تازه، میزبانی را انتخاب کنید که ثبت‌نامش باز باشد. برای استفاده از نکسورا نیازی به راه‌اندازی سرور ندارید. حساب و پیام‌های تلگرام به نکسورا منتقل نمی‌شوند."))
+        "When end-to-end encryption is on, your device encrypts each message before sending it. The recipients’ devices decrypt it. Server administrators cannot read the encrypted text, but they may still see who belongs to the room and when people send messages.",
+        "اگر رمزنگاری سرتاسری فعال باشد، پیام پیش از ارسال روی دستگاه شما رمزگذاری می‌شود. دستگاه گیرنده آن را رمزگشایی می‌کند. در این حالت مدیر سرور نمی‌تواند متن پیام را بخواند، اما ممکن است فهرست اعضای گروه و زمان ارسال پیام‌ها را ببیند."))
     block("p", t(
-        "Nexora is the app you open. Synapse is the server software that manages Matrix accounts and delivers messages. Hosting it yourself lets you decide who gets an account and how you handle backups and updates. Our Docker Compose guide walks you through HTTPS, your first user and connecting Nexora.",
-        "نکسورا برنامه‌ای است که برای گفتگو باز می‌کنید. سیناپس (Synapse) نرم‌افزاری است که روی سرور نصب می‌شود تا حساب‌های ماتریکس را مدیریت کند و پیام‌ها را برساند. با میزبانی روی سرور خودتان، شما تعیین می‌کنید چه کسی حساب بگیرد و مسئولیت به‌روزرسانی و پشتیبان‌گیری هم با شماست. راهنما از نصب با Docker Compose و فعال‌سازی HTTPS تا ساخت اولین حساب و اتصال نکسورا را پوشش می‌دهد."))
-    label = t("Set up your own Matrix server", "راهنمای راه‌اندازی سرور شخصی ماتریکس")
+        "When a group spans several servers, each may keep a copy of the messages. Encrypted messages stay encrypted on those servers. A recipient can still share what they read.",
+        "اگر اعضای گروه از چند سرور مختلف استفاده کنند، ممکن است هر سرور نسخه‌ای از پیام‌ها را نگه دارد. پیام‌های رمزگذاری‌شده روی همهٔ این سرورها به همان شکل ذخیره می‌شوند. البته گیرنده می‌تواند پیامی را که خوانده برای دیگران بفرستد."))
+    block("p", t(
+        "Before sharing anything sensitive, check that encryption is on and verify the other person’s device. Store your recovery key somewhere private.",
+        "پیش از فرستادن اطلاعات حساس، مطمئن شوید رمزنگاری گفت‌وگو فعال است و دستگاه طرف مقابل را تأیید کنید. کلید بازیابی‌تان را هم جای امنی نگه دارید."))
+    block("h2", t("What if I want to run my own server?", "چطور سرور خودم را راه بیندازم؟"))
+    block("p", t(
+        "With your own server, you decide who can create an account. You’re also responsible for backups and updates. The guide shows how to install Synapse with Docker Compose, set up HTTPS, create your first Matrix account and sign in to Nexora.",
+        "می‌توانید روی سرورتان سیناپس (Synapse) نصب کنید. سیناپس حساب‌ها را مدیریت می‌کند و پیام‌ها را می‌رساند. شما تعیین می‌کنید چه کسی اجازهٔ ساخت حساب داشته باشد. مسئولیت به‌روزرسانی و پشتیبان‌گیری هم با خودتان است."))
+    block("p", t(
+        "Synapse manages accounts and delivers messages. Nexora is the app you use to chat.",
+        "در راهنمای زیر، سیناپس را با داکر کامپوز نصب می‌کنیم، اتصال امن را راه می‌اندازیم و با اولین حسابی که می‌سازیم وارد نکسورا می‌شویم."))
+    label = t("Set up your own Matrix server", "راهنمای گام‌به‌گام نصب سرور ماتریکس")
     parts.append(f'<a class="guide" href="{guide}">{label}</a>' if web else f"**[{label}]({guide})**")
     return ("\n" if web else "\n\n").join(parts)
 
