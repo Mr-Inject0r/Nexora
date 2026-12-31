@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/branding/mark.png" alt="" width="108"></p>
 <h1 align="center">Nexora Matrix Messenger</h1>
-<p align="center">A mobile-first Matrix messenger with Persian and English side by side.</p>
+<p align="center">Keep your Matrix groups and chat in Persian or English, even if your friends use a different Matrix app.</p>
 <p align="center"><strong><a href="https://mr-inject0r.github.io/Nexora/">Open Nexora Web</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-Setup.exe">Windows Setup</a></strong> · <a href="https://mr-inject0r.github.io/Nexora/en/">About Nexora</a> · <a href="README.fa.md">راهنمای فارسی</a> · <a href="#downloads">Downloads</a> · <a href="docs/BUILD.md">Build from source</a> · <a href="https://github.com/Mr-Inject0r/Nexora/issues">Report a bug</a></p>
 
 <p align="center">
@@ -9,7 +9,9 @@
   <img src="assets/screens/menu.png" width="30%" alt="Reactions">
 </p>
 
-Nexora brings a Telegram Web Z–inspired interface to [Element Web](https://github.com/element-hq/element-web). Keep your Matrix account, rooms and spaces. Choose a homeserver at sign-in and switch languages without installing a font. Persian uses local Vazir with right-to-left navigation.
+**Your group can keep using the app they like.** Matrix is a network that connects compatible messaging apps and servers. If your study group uses Element, a Matrix app, you can sign in to Nexora with the same account and share your notes in the existing group. Your classmates can read and reply in Element.
+
+Nexora builds on [Element Web](https://github.com/element-hq/element-web) with a layout inspired by Telegram Web. Select Persian for right-to-left navigation and the built-in Vazir font. You can also open Nexora directly in a browser without installing anything.
 
 ## Downloads
 
@@ -31,7 +33,7 @@ The GitHub Pages demo shares its browser origin with other projects under mr-inj
 
 1. [Open Nexora in your browser](https://mr-inject0r.github.io/Nexora/) or run `Nexora-Setup.exe` on Windows. For the portable edition, extract the entire archive and run `Nexora.exe`. On Android, install the APK. To self-host, serve the extracted files from a dedicated HTTPS origin, then select **Install app** or **Add to Home Screen** where supported.
 2. Choose a language. Leave **matrix.org** selected or press **Edit** to enter your homeserver. Sign in or create an account if the server allows registration.
-3. Open a room. Swipe a message to reply or hold it for reactions and actions. Tap the room header for details. Use the moon button on the sign-in screen to switch themes.
+3. Open an existing group or ask a friend for a Matrix room invitation. Telegram accounts and chats do not transfer to Nexora.
 
 <details>
 <summary>Windows sign-in screen</summary>
