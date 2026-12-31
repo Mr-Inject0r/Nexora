@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/branding/mark.png" alt="" width="108"></p>
 <h1 align="center">Nexora</h1>
 <p align="center">A mobile-first Matrix messenger with Persian and English side by side.</p>
-<p align="center"><a href="README.fa.md">راهنمای فارسی</a> · <a href="#downloads">Downloads</a> · <a href="docs/BUILD.md">Build from source</a> · <a href="https://github.com/Mr-Inject0r/Nexora/issues">Report a bug</a></p>
+<p align="center"><strong><a href="https://mr-inject0r.github.io/Nexora/">Open Nexora Web</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-Setup.exe">Windows Setup</a></strong> · <a href="README.fa.md">راهنمای فارسی</a> · <a href="#downloads">Downloads</a> · <a href="docs/BUILD.md">Build from source</a> · <a href="https://github.com/Mr-Inject0r/Nexora/issues">Report a bug</a></p>
 
 <p align="center">
   <img src="assets/screens/android.png" width="27%" alt="Android login">
@@ -18,14 +18,18 @@ Nexora brings a Telegram Web Z–inspired interface to [Element Web](https://git
 | Platform | Download | Requirements |
 | --- | --- | --- |
 | Android | [Universal APK](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-android-universal.apk) | Android 8+ with a current WebView, ARM or x86 |
-| Windows | [x64](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-win-x64.zip) · [ARM64](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-win-arm64.zip) · [x86](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-win-x86.zip) | .NET Framework 4.8.1 and WebView2 Runtime |
+| Browser | [Launch Nexora](https://mr-inject0r.github.io/Nexora/) | Choose **Install app** in a supported browser or **Add to Home Screen** on iOS |
+| Windows Setup | [Universal installer](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-Setup.exe) · [SHA-256](Nexora-Setup.exe.sha256) | English and Persian, automatic x64 / ARM64 / x86 selection, WebView2 and .NET Framework 4.8.1 |
+| Windows portable | [x64](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-win-x64.zip) · [ARM64](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-win-arm64.zip) · [x86](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-win-x86.zip) | .NET Framework 4.8.1 and WebView2 Runtime |
 | Web and PWA | [Self-hosted web ZIP](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-web.zip) | HTTPS origin and a modern browser |
 
-Compare the downloaded file with [SHA256SUMS.txt](SHA256SUMS.txt) using `Get-FileHash` or `sha256sum`. The desktop and Android apps bundle the web UI. Background notifications and external sign-in redirects can differ from a browser.
+For Setup use the separate checksum above. Compare the other downloads with [SHA256SUMS.txt](SHA256SUMS.txt) using `Get-FileHash` or `sha256sum`. The desktop and Android apps bundle the web UI. Background notifications and external sign-in redirects can differ from a browser.
+
+The GitHub Pages demo shares its browser origin with other projects under mr-inject0r.github.io. Use a dedicated origin for sensitive accounts.
 
 ## First conversation
 
-1. On Windows, extract the entire archive and run `Nexora.exe`. On Android, install the APK. For the web, serve the extracted files from a dedicated HTTPS origin, then select **Install app** or **Add to Home Screen** where supported.
+1. [Open Nexora in your browser](https://mr-inject0r.github.io/Nexora/) or run `Nexora-Setup.exe` on Windows. For the portable edition, extract the entire archive and run `Nexora.exe`. On Android, install the APK. To self-host, serve the extracted files from a dedicated HTTPS origin, then select **Install app** or **Add to Home Screen** where supported.
 2. Choose a language. Leave **matrix.org** selected or press **Edit** to enter your homeserver. Sign in or create an account if the server allows registration.
 3. Open a room. Swipe a message to reply or hold it for reactions and actions. Tap the room header for details. Use the moon button on the sign-in screen to switch themes.
 

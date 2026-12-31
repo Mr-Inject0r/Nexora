@@ -5,6 +5,7 @@
 clients/build/
 clients/dist/
 clients/*.png
+!clients/wizard.png
 clients/desktop-check.txt
 upstream/
 web-out/

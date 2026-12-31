@@ -32,3 +32,20 @@ python clients/verify.py android windows
 Omit either target to build only the other. The verifier compares all web files inside each package, checks the Windows executable and loader architectures and confirms that the APK contains DEX with no native libraries. Build outputs appear under clients/dist. The QA executable in clients/build is excluded from release archives.
 
 The earlier MatrixChat Android identifier and Windows profile path remain unchanged for local upgrades. Back up your Matrix recovery key before switching builds. The desktop app uses a local WebView2 origin. The Android app uses WebView asset interception.
+
+## Windows installer
+
+Use the three portable archives from the same release in clients/dist and matching SHA256SUMS.txt. Install Inno Setup 6.7.3 and Pillow. The Persian translation comes from Peyman Mohammadi in the Inno Setup repository. The build verifies its pinned hash and compares all shared files before packaging.
+
+```powershell
+New-Item -ItemType Directory -Force clients/build
+curl.exe -fL https://raw.githubusercontent.com/jrsoftware/issrc/is-6_7_3/Files/Languages/Unofficial/Farsi.isl -o clients/build/Farsi.isl
+python clients/setup.py "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+Get-FileHash clients/dist/Nexora-Setup.exe
+```
+
+Adjust the compiler path for a per-user installation. Run the installer on a clean test machine and compare the installed tree using `python clients/verify-setup.py "path-to-installation" x64` with the appropriate CPU name. The installer runs per user, includes an uninstaller and leaves Matrix profile data outside its installation directory.
+
+## GitHub Pages
+
+Run `python tools/pages.py clients/build/site` with the release ZIP at the repository root. Publish the resulting directory alone to the root of the gh-pages branch. The manifest, asset URLs and service worker use relative paths. Confirm the active scope is /Nexora/ and check installability in a regular browser window.
