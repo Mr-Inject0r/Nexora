@@ -51,16 +51,20 @@
     "branding": {
         "auth_footer_links": [
             {
-                "text": "GitHub",
-                "url": "https://github.com/Mr-Inject0r/Nexora"
+                "text": "Nexora Matrix Messenger",
+                "url": "https://mr-inject0r.github.io/Nexora/en/"
+            },
+            {
+                "text": "\u062f\u0631\u0628\u0627\u0631\u0647\u0654 \u0646\u06a9\u0633\u0648\u0631\u0627",
+                "url": "https://mr-inject0r.github.io/Nexora/fa/"
             },
             {
                 "text": "Downloads",
                 "url": "https://github.com/Mr-Inject0r/Nexora/releases"
             },
             {
-                "text": "\u0641\u0627\u0631\u0633\u06cc",
-                "url": "https://github.com/Mr-Inject0r/Nexora/blob/main/README.fa.md"
+                "text": "GitHub",
+                "url": "https://github.com/Mr-Inject0r/Nexora"
             }
         ]
     }
