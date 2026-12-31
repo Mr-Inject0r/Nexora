@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/branding/mark.png" alt="" width="108"></p>
 <h1 align="center">Nexora Matrix Messenger</h1>
-<p align="center">Keep your Matrix groups and chat in Persian or English, even if your friends use a different Matrix app.</p>
-<p align="center"><strong><a href="https://mr-inject0r.github.io/Nexora/">Open Nexora Web</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-Setup.exe">Windows Setup</a></strong> · <a href="https://mr-inject0r.github.io/Nexora/en/">About Nexora</a> · <a href="README.fa.md">راهنمای فارسی</a> · <a href="#downloads">Downloads</a> · <a href="docs/BUILD.md">Build from source</a> · <a href="https://github.com/Mr-Inject0r/Nexora/issues">Report a bug</a></p>
+<p align="center">Choose who hosts your account and chat across the Matrix network in Persian or English.</p>
+<p align="center"><strong><a href="https://mr-inject0r.github.io/Nexora/">Open Nexora Web</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-Setup.exe">Windows Setup</a> · <a href="docs/SELF-HOST.md">Self-host Matrix</a></strong> · <a href="https://mr-inject0r.github.io/Nexora/en/">About Nexora</a> · <a href="README.fa.md">راهنمای فارسی</a> · <a href="#downloads">Downloads</a> · <a href="docs/BUILD.md">Build from source</a> · <a href="https://github.com/Mr-Inject0r/Nexora/issues">Report a bug</a></p>
 
 <p align="center">
   <img src="assets/screens/android.png" width="27%" alt="Android login">
@@ -9,9 +9,31 @@
   <img src="assets/screens/menu.png" width="30%" alt="Reactions">
 </p>
 
-**Your group can keep using the app they like.** Matrix is a network that connects compatible messaging apps and servers. If your study group uses Element, a Matrix app, you can sign in to Nexora with the same account and share your notes in the existing group. Your classmates can read and reply in Element.
+<!-- nexora-intro -->
 
-Nexora builds on [Element Web](https://github.com/element-hq/element-web) with a layout inspired by Telegram Web. Select Persian for right-to-left navigation and the built-in Vazir font. You can also open Nexora directly in a browser without installing anything.
+## Why use Nexora?
+
+You can choose a chat app that feels natural in Persian without asking everyone else to switch. Nexora brings right-to-left menus, the Vazir font and a familiar Telegram-style layout to the web, Android and Windows. It builds on Element Web, an open-source app for the Matrix network.
+
+## Who runs the network?
+
+Matrix is decentralized. Like email, it lets independent providers exchange messages. You choose who hosts your account. For example, your team can issue accounts on its own domain while a contractor joins the same conversation from another server using Element. Both servers must allow this connection, called federation.
+
+## Who can read my messages?
+
+In rooms with end-to-end encryption enabled, messages are encrypted on the sending device and decrypted on participating devices. The servers cannot read the encrypted text. Check encryption before sharing sensitive information, verify the other person’s device and store your recovery key somewhere private.
+
+Servers can still see details such as room membership and message times. In a shared room, other participating servers may store copies of messages, encrypted if the room uses encryption. Anyone who can read a message can also share it.
+
+## Use an existing account or host your own server
+
+Already use Element? Sign in with the same Matrix account and server. New to Matrix? Pick a provider that accepts new accounts. You can use Nexora without running a server. Telegram accounts and chats do not transfer.
+
+Nexora is the app you open. Synapse is the server software that manages Matrix accounts and delivers messages. Hosting it yourself lets you decide who gets an account and how you handle backups and updates. Our Docker Compose guide walks you through HTTPS, your first user and connecting Nexora.
+
+**[Set up your own Matrix server](docs/SELF-HOST.md)**
+
+<!-- /nexora-intro -->
 
 ## Downloads
 

@@ -51,3 +51,7 @@ Adjust the compiler path for a per-user installation. Run the installer on a cle
 Run `python tools/pages.py clients/build/site` with the release ZIP at the repository root. Publish the resulting directory alone to the root of the gh-pages branch. The manifest, asset URLs and service worker use relative paths. Confirm the active scope is /Nexora/ and check installability in a regular browser window.
 
 The Pages build generates public product guides at en/ and fa/ along with sitemap.xml. Run `python tools/check_seo.py clients/build/site` before publishing. If the deployment address changes, update the public origin, hostname config and release URLs in the Pages tools and both READMEs.
+
+## Bilingual copy
+
+Edit both languages together in `tools/introduction.py` and run `python tools/introduction.py` to refresh both README files. The public pages use the same text. Keep the commands in the two self-hosting guides identical. The Pages check verifies the README sections and guide commands.

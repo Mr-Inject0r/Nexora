@@ -1,0 +1,28 @@
+services:
+  synapse:
+    image: ghcr.io/element-hq/synapse:v1.167.1
+    restart: unless-stopped
+    environment:
+      SYNAPSE_SERVER_NAME: ${MATRIX_DOMAIN:?Set MATRIX_DOMAIN in .env}
+      SYNAPSE_REPORT_STATS: "no"
+    volumes:
+      - ./data:/data
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - synapse
+    environment:
+      MATRIX_DOMAIN: ${MATRIX_DOMAIN:?Set MATRIX_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

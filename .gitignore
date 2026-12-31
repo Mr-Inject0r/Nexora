@@ -12,3 +12,5 @@ web-out/
 *.keystore
 __pycache__/
 *.jks
+self-host/.env
+self-host/data/

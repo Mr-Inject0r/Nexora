@@ -60,3 +60,4 @@ footer { border-top: 1px solid #dbe2f1 }
     .brand { font-size: 20px }
     .links a { width: 100%; text-align: center }
 }
+.guide { display: inline-block; padding: 10px 16px; background: #e7edff; border-radius: 14px }

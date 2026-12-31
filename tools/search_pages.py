@@ -3,6 +3,8 @@ import json
 import shutil
 from pathlib import Path
 
+from introduction import introduction
+
 BASE = "https://mr-inject0r.github.io/Nexora/"
 REPO = "https://github.com/Mr-Inject0r/Nexora"
 DOWNLOAD = REPO + "/releases/download/v0.1.0-beta.1/Nexora-"
@@ -60,8 +62,9 @@ def product(lang):
         return persian if fa else en
     title = t("Nexora Matrix Messenger | Web, Android and Windows",
               "پیام‌رسان نکسورا | دانلود Nexora برای اندروید، ویندوز و وب")
-    desc = t("Use Nexora on the web, Android or Windows to chat in Persian and English. Keep your Matrix groups even if your friends use Element or another Matrix app.",
-             "با پیام‌رسان نکسورا (Nexora) در وب، اندروید و ویندوز فارسی گفتگو کنید. دوستانتان می‌توانند با المنت یا هر برنامهٔ سازگار با ماتریکس (Matrix) در همان گروه بمانند.")
+    desc = t("Chat in Persian or English with Nexora on the decentralized Matrix network. Learn how end-to-end encryption works and how to host your own Matrix server.",
+             "با نکسورا در شبکهٔ غیرمتمرکز ماتریکس گفتگو کنید. دربارهٔ رمزنگاری سرتاسری و حریم خصوصی بخوانید و سرور شخصی Matrix را با سیناپس راه‌اندازی کنید.")
+    guide = REPO + "/blob/main/docs/" + t("SELF-HOST.md", "SELF-HOST.fa.md")
     schema = {"@context":"https://schema.org", "@type":"SoftwareApplication",
               "name":"Nexora Matrix Messenger", "alternateName":"پیام‌رسان نکسورا",
               "applicationCategory":"CommunicationApplication", "operatingSystem":"Web, Android, Windows",
@@ -87,17 +90,11 @@ def product(lang):
 <section class="hero"><div>
 <small dir="ltr">NEXORA &nbsp; / &nbsp; BETA 01</small>
 <h1>{t('Nexora <span>Matrix Messenger</span>', 'پیام‌رسان <span>نکسورا</span>')}</h1>
-<p>{t('Chat in Persian or English on the web, Android and Windows. Sign in with your Matrix account and keep your groups, even if your friends prefer a different Matrix app.', 'نکسورا پیام‌رسانی با محیط فارسی و راست‌چین است. اگر گروهتان در شبکهٔ ماتریکس است، با همان حساب وارد شوید. دوستانتان هم می‌توانند از هر برنامهٔ سازگار با ماتریکس در همان گفتگو شرکت کنند.')}</p>
-<div class="actions"><a class="primary" href="../">{t('Open Nexora Web','ورود به نکسورا وب')}</a><a href="#download">{t('Downloads','دانلود برنامه')} ↓</a></div>
+<p>{t('Choose who hosts your account. Use Nexora with a Matrix provider you trust or run your own server. Friends on other connected servers can join you, even if they use a different Matrix app.', 'شما انتخاب می‌کنید چه کسی میزبان حسابتان باشد. از یک سرویس ماتریکس که به آن اعتماد دارید استفاده کنید یا سرور خودتان را بسازید. دوستانتان هم می‌توانند از سرورهای متصل دیگر و با برنامهٔ دلخواهشان در شبکهٔ ماتریکس به گفتگو بپیوندند.')}</p>
+<div class="actions"><a class="primary" href="../">{t('Open Nexora Web','ورود به نکسورا وب')}</a><a href="#download">{t('Downloads','دانلود برنامه')} ↓</a><a href="{guide}">{t('Self-host Matrix','راه‌اندازی سرور')} ↗</a></div>
 </div><div class="screens"><img src="../chat.png" alt="{t('Persian conversation in Nexora','گفتگوی فارسی در نکسورا')}"><img src="../menu.png" alt="{t('Message reactions in dark mode','واکنش به پیام در حالت تاریک')}"></div></section>
 <section>
-<h2>{t('How can two apps share a group?', 'چطور با دو برنامه در یک گروه گفتگو می‌کنیم؟')}</h2>
-<p>{t('Think of email. You can send a message from Gmail to someone who uses Outlook. Matrix works in a similar way for chat. It connects people across compatible apps and servers.', 'وقتی از جیمیل ایمیلی می‌فرستید، گیرنده می‌تواند آن را در اوت‌لوک بخواند. ماتریکس (Matrix) هم شبکه‌ای برای گفتگوست که برنامه‌ها و سرورهای سازگار را به هم وصل می‌کند.')}</p>
-<p>{t('Say your study group uses Element, a messaging app for Matrix. You can open the same group in Nexora and send a message. Your classmates can reply in Element. Nobody has to recreate the group or send out new invitations.', 'فرض کنید هم‌کلاسی‌هایتان در المنت (Element)، یکی از پیام‌رسان‌های ماتریکس، گروه درسی دارند. شما همان گروه را در نکسورا باز می‌کنید، جزوه را می‌فرستید و آن‌ها در المنت جواب می‌دهند. نیازی به ساخت گروه جدید یا دعوت دوبارهٔ اعضا نیست.')}</p>
-<h2>{t('Why choose Nexora?', 'چرا نکسورا را انتخاب کنم؟')}</h2>
-<p>{t('Nexora builds on the open-source web version of Element. Its chat layout takes inspiration from Telegram Web. Choose Persian for right-to-left menus, a mirrored chat list and the built-in Vazir font. Open the web app in your browser without installing anything or use the same account on Android and Windows.', 'نکسورا را با استفاده از کد متن‌باز نسخهٔ وب المنت ساخته‌ایم. اگر با تلگرام کار کرده باشید، چیدمان گفتگوها برایتان آشناست. با انتخاب فارسی، فهرست گفتگوها و منوها راست‌چین می‌شوند و متن‌ها را با فونت وزیر می‌خوانید. روی رایانه هم می‌توانید بدون نصب برنامه، از مرورگر وارد شوید.')}</p>
-<h2>{t('Which account do I need?', 'برای شروع چه حسابی لازم دارم؟')}</h2>
-<p>{t('If you already use Element, sign in with the same Matrix account and server. New to Matrix? Ask your group which server to use, or choose one that accepts new accounts. Telegram accounts and chats do not transfer to Nexora.', 'اگر از المنت استفاده می‌کنید، با همان حساب ماتریکس و همان سرور وارد شوید. اگر تازه با ماتریکس آشنا شده‌اید، از مدیر گروهتان بپرسید کجا حساب بسازید یا سروری را انتخاب کنید که ثبت‌نامش باز است. حساب و گفتگوهای تلگرام به نکسورا منتقل نمی‌شوند.')}</p>
+{introduction(lang, web=True)}
 </section>
 <section id="download"><h2>{t('Download Nexora','دانلود نکسورا')}</h2>
 <p>{t('Use a test account for this beta. The Android app is debug-signed and the Windows files are unsigned.', 'این نسخه هنوز در مرحلهٔ آزمایش است. پیشنهاد می‌کنیم از یک حساب آزمایشی استفاده کنید. بستهٔ اندروید امضای آزمایشی دارد و فایل‌های ویندوز بدون امضای ناشر هستند.')}</p>
