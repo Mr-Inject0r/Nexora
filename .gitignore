@@ -1,0 +1,13 @@
+*.zip
+*.nupkg
+*.log
+*.apk*
+clients/build/
+clients/dist/
+clients/*.png
+clients/desktop-check.txt
+upstream/
+web-out/
+*.keystore
+__pycache__/
+*.jks

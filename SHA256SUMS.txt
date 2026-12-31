@@ -1,0 +1,5 @@
+c7b6cf1dcbd21c659311b4b690f02fea75dd898c051897fe7cf0e47024e09812  Nexora-web.zip
+9aad8edcd6204fa0c0bee0fc9f5f1cc487e3418530affe879a21590332d2b6d4  Nexora-win-arm64.zip
+671b28cf6dfe0aaf3e712fd3a8a0cd6d9d82880bd3bd7b3eb0251c0784f3e298  Nexora-win-x64.zip
+d7848a7fc3d979547d1171a9b479621fa97481fd39aa2deb7dfc1169c55e2a1b  Nexora-win-x86.zip
+ba08a1adcc1d9a1325a56ab21dd8acc9fc463ad4b7378f62d572694cda546e18  Nexora-android-universal.apk

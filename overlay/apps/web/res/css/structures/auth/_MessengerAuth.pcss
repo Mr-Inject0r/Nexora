@@ -1,0 +1,373 @@
+/*
+Copyright 2026 MatrixChat contributors
+Based on Telegram Web Z contributors' Auth.scss (see docs/WEB-Z.md).
+
+SPDX-License-Identifier: GPL-3.0-only
+*/
+
+@font-face {
+    font-family: Vazir;
+    src: url("/res/fonts/Vazir/Vazir-Variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+.mx_AuthPage.mx_AuthPage_form {
+    --auth-link: #0869bb;
+    --auth-action: #1674c6;
+    --auth-surface: #fff;
+    --auth-outline: #d6dce1;
+    --auth-ink: rgb(44 88 44 / 14%);
+    --auth-tool: rgb(255 255 255 / 85%);
+
+    position: relative;
+    isolation: isolate;
+    height: 100dvh;
+    padding: max(76px, env(safe-area-inset-top)) 12px 0;
+    box-sizing: border-box;
+    background: radial-gradient(ellipse at 0 0, #dedc85, transparent 43%),
+        radial-gradient(ellipse at 25% 105%, #65ab95, transparent 46%),
+        linear-gradient(150deg, #afca89, #8fbe8e 47%, #dfdeb8);
+    color: $primary-content;
+    overflow-wrap: anywhere;
+
+    &::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background: var(--auth-ink);
+        mask: url("/res/img/webz-pattern.svg") center / 720px auto repeat;
+    }
+
+    :is(.cpd-theme-dark, .cpd-theme-dark-hc) & {
+        --auth-link: #b3a4ff;
+        --auth-action: #705bc1;
+        --auth-surface: #212121;
+        --auth-outline: #424242;
+        --auth-tool: rgb(40 34 56 / 92%);
+        --auth-ink: linear-gradient(145deg, #301136, #161c3a 46%, #291127 70%, #402a19);
+
+        background: #000;
+    }
+
+    &:lang(fa),
+    &:lang(fa) * {
+        font-family: Vazir, Tahoma, sans-serif;
+        letter-spacing: normal;
+    }
+
+    .mx_AuthPage_modal {
+        width: min(100%, 490px);
+        margin: auto;
+        flex: none;
+        border-radius: 40px;
+    }
+
+    .mx_AuthPage_modalContent {
+        width: 100%;
+        padding: 40px 20px 32px;
+        box-sizing: border-box;
+        background: var(--auth-surface);
+        box-shadow: 0 4px 24px rgb(0 0 0 / 8%);
+    }
+
+    .mx_AuthHeader {
+        display: flex;
+        width: 100%;
+        padding: 0;
+    }
+
+    .mx_AuthHeaderLogo {
+        display: block;
+        margin: 0 auto 36px;
+        padding: 0;
+        width: 150px;
+
+        img {
+            display: block;
+            aspect-ratio: 1;
+            object-fit: contain;
+        }
+    }
+
+    .mx_AuthPage_theme,
+    .mx_AuthBody_language {
+        position: absolute;
+        top: max(18px, env(safe-area-inset-top));
+        color: var(--auth-link);
+        background: var(--auth-tool);
+        border: 0;
+        border-radius: 28px;
+    }
+
+    .mx_AuthPage_theme {
+        right: 22px;
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--auth-surface);
+        }
+
+        &:focus-visible {
+            outline: 3px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
+
+    .mx_AuthBody_language {
+        top: -58px;
+        left: 0;
+        width: 138px;
+
+        .mx_Dropdown_input {
+            color: var(--auth-link);
+            min-height: 44px;
+        }
+    }
+
+    @media (max-height: 900px), (max-width: 540px) {
+        .mx_AuthPage_modal {
+            border-radius: 26px;
+        }
+
+        .mx_AuthPage_modalContent {
+            padding: 24px 16px;
+        }
+
+        .mx_AuthHeaderLogo {
+            width: 96px;
+            margin-bottom: 18px;
+        }
+    }
+
+    .mx_AuthBody {
+        width: 100%;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        font-size: 1rem;
+        line-height: 1.4;
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 1.875rem;
+            line-height: 1.35;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+
+            @media (max-width: 599px) {
+                font-size: 1.375rem;
+            }
+        }
+
+        .mx_AccessibleButton_kind_link,
+        .mx_AccessibleButton_kind_link_inline {
+            color: var(--auth-link);
+            font-weight: 500;
+        }
+
+        .mx_Login_submit,
+        .mx_Login_fullWidthButton {
+            height: 56px;
+            margin: 24px 0 16px;
+            border-radius: 18px;
+            font-weight: 600;
+            text-transform: uppercase;
+
+            &:enabled {
+                background: var(--auth-action);
+                color: white;
+            }
+
+            &:enabled:hover {
+                filter: brightness(0.9);
+            }
+        }
+    }
+
+    .mx_ServerPicker {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 4px 8px;
+        padding: 0;
+        margin: 0 0 28px;
+        text-align: center;
+        border: 0;
+
+        h2 {
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .mx_ServerPicker_help,
+        .mx_ServerPicker_server {
+            margin: 0;
+        }
+
+        .mx_ServerPicker_server {
+            max-width: 100%;
+        }
+
+        .mx_Login_underlinedServerName {
+            max-width: 100%;
+            border: 0;
+        }
+    }
+
+    .mx_AuthBody:is(:lang(fa), :lang(ar), :lang(he), :lang(ur)) {
+        direction: rtl;
+        text-align: start;
+
+        .mx_Field label {
+            left: auto;
+            right: 0;
+        }
+
+        .mx_Field_select_chevron {
+            right: auto;
+            left: 4px;
+        }
+
+        .mx_ServerPicker_server,
+        .mx_Field input {
+            direction: ltr;
+            text-align: right;
+        }
+    }
+
+    .mx_Login_type_container {
+        margin-bottom: 20px;
+
+        .mx_Field {
+            width: 100%;
+        }
+    }
+
+    .mx_Field {
+        border-color: var(--auth-outline);
+        border-radius: 18px;
+
+        input,
+        select,
+        input:focus + label,
+        input:not(:placeholder-shown) + label,
+        select + label {
+            background-color: var(--auth-surface);
+        }
+
+        input,
+        select {
+            min-height: 56px;
+            padding-inline: 14px;
+            border-radius: 18px;
+            font-size: 1rem;
+        }
+
+        &:not(.mx_Field_placeholderIsHint, .mx_Field_labelAlwaysTopLeft) input[type="text"]:focus::placeholder,
+        input[type="password"]:focus::placeholder {
+            color: transparent;
+        }
+
+        select {
+            padding-inline-end: 30px;
+        }
+
+        label {
+            margin: 15px 12px;
+            font-size: 1rem;
+        }
+
+        &.mx_Field_labelAlwaysTopLeft label,
+        select + label,
+        input:focus + label,
+        input:not(:placeholder-shown) + label {
+            transform: translateY(-24px);
+            font-size: 0.8125rem;
+        }
+
+        &:focus-within:not(.mx_Field_invalid) {
+            border-color: var(--auth-link);
+            box-shadow: 0 0 0 1px var(--auth-link);
+
+            label {
+                color: var(--auth-link);
+            }
+        }
+    }
+
+    .mx_AuthBody_fieldRow {
+        flex-direction: column;
+        gap: 20px;
+        margin: 0;
+
+        > .mx_Field {
+            margin: 0;
+        }
+
+        &:not(:empty) + .mx_AuthBody_fieldRow:not(:empty) {
+            margin-top: 20px;
+        }
+    }
+
+    .mx_Login_forgot {
+        text-align: end;
+        margin-top: 12px;
+    }
+
+    .mx_Register_footerActions {
+        justify-content: center;
+        border: 0;
+        margin: 0;
+        padding: 16px 0 0;
+
+        > * {
+            flex-basis: auto;
+        }
+    }
+
+    .mx_AuthFooter {
+        background: none;
+        position: relative;
+        padding-top: 24px;
+        font-size: 0.875rem;
+
+        a:link,
+        a:visited {
+            color: $primary-content;
+            display: inline-block;
+            padding: 4px 8px;
+            margin: 4px 0;
+        }
+    }
+
+    :is(.cpd-theme-dark, .cpd-theme-dark-hc) & .mx_AuthFooter a {
+        color: #dedbe8;
+    }
+
+    .mx_AuthFooter_install {
+        color: var(--auth-link);
+        background: var(--auth-tool);
+        border: 0;
+        outline-color: currentColor;
+        margin-bottom: 4px;
+
+        &:hover {
+            background: $system;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mx_Field,
+        .mx_Field label {
+            transition: none;
+        }
+    }
+}
