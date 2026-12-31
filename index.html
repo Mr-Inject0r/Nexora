@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" style="height: 100%;">
+  <head>
+    <meta charset="utf-8">
+    <title>Nexora</title>
+    <link rel="apple-touch-icon" sizes="120x120" href="vector-icons/120.9994cf7.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="vector-icons/144.ef11b7d.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="vector-icons/152.a535a1d.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="vector-icons/180.6b161ed.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="referrer" content="no-referrer">
+    <link rel="icon" type="image/png" sizes="24x24" href="vector-icons/24.153e146.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="vector-icons/144.ef11b7d.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="vector-icons/512.4a7adaa.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Nexora">
+    <meta name="application-name" content="Nexora">
+    <meta name="theme-color" content="#ffffff">
+    <meta property="og:image" content="themes/element/img/logos/opengraph.png" />
+    
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'none';
+        style-src 'self' 'unsafe-inline' ;
+        script-src 'self' 'wasm-unsafe-eval' https://www.recaptcha.net/recaptcha/ https://www.gstatic.com/recaptcha/ ;
+        img-src * blob: data:;
+        connect-src * blob:;
+        font-src 'self' ;
+        media-src * blob: data:;
+        child-src * blob: data:;
+        worker-src 'self' blob: ;
+        frame-src * data:;
+        form-action 'none';
+        manifest-src 'self' ;
+        base-uri 'none';
+    ">
+    
+           <link rel="stylesheet" href="bundles/32afc0f3a1864c2ad78d/bundle.css">
+        
+           <link rel="stylesheet" disabled="disabled" data-mx-theme="Legacy-light" title="Legacy-light" href="bundles/32afc0f3a1864c2ad78d/theme-legacy-light.css">
+        
+           <link rel="stylesheet" disabled="disabled" data-mx-theme="Legacy-dark" title="Legacy-dark" href="bundles/32afc0f3a1864c2ad78d/theme-legacy-dark.css">
+        
+           <link rel="stylesheet" disabled="disabled" data-mx-theme="Light" title="Light" href="bundles/32afc0f3a1864c2ad78d/theme-light.css">
+        
+           <link rel="stylesheet" disabled="disabled" data-mx-theme="Light-high-contrast" title="Light-high-contrast" href="bundles/32afc0f3a1864c2ad78d/theme-light-high-contrast.css">
+        
+           <link rel="stylesheet" disabled="disabled" data-mx-theme="Dark" title="Dark" href="bundles/32afc0f3a1864c2ad78d/theme-dark.css">
+        
+           <link rel="stylesheet" disabled="disabled" data-mx-theme="Light-custom" title="Light-custom" href="bundles/32afc0f3a1864c2ad78d/theme-light-custom.css">
+        
+           <link rel="stylesheet" disabled="disabled" data-mx-theme="Dark-custom" title="Dark-custom" href="bundles/32afc0f3a1864c2ad78d/theme-dark-custom.css">
+        
+
+    
+            <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin-400-normal.eca1e21.woff2" crossorigin="anonymous">
+        
+            <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin-600-normal.69a8d1d.woff2" crossorigin="anonymous">
+        
+
+  </head>
+  <body>
+    <noscript>Sorry, Nexora requires JavaScript to be enabled.</noscript> <!-- TODO: Translate this? -->
+    <div id="matrixchat" class="notranslate"></div>
+
+    <script src="bundles/32afc0f3a1864c2ad78d/bundle.js"></script>
+
+    <!-- let CSS themes pass constants to the app -->
+    <div id="mx_theme_accentColor"></div><div id="mx_theme_secondaryAccentColor"></div><div id="mx_theme_tertiaryAccentColor"></div>
+
+    <!-- We eagerly create these containers to ensure their CSS stacking context order is sensible -->
+    <div id="mx_PersistedElement_container"></div>
+    <div id="mx_Dialog_StaticContainer"></div>
+    <div id="mx_Dialog_Container"></div>
+    <div id="mx_ContextualMenu_Container"></div>
+  </body>
+</html>
