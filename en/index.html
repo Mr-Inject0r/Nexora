@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nexora Matrix Messenger | Web, Android and Windows</title>
 <link rel="canonical" href="https://mr-inject0r.github.io/Nexora/en/">
-<meta name="description" content="Use Nexora on the web, Android or Windows to chat in Persian and English. Keep your Matrix groups even if your friends use Element or another Matrix app.">
+<meta name="description" content="Chat in Persian or English with Nexora on the decentralized Matrix network. Learn how end-to-end encryption works and how to host your own Matrix server.">
 <meta property="og:title" content="Nexora Matrix Messenger | Web, Android and Windows">
-<meta property="og:description" content="Use Nexora on the web, Android or Windows to chat in Persian and English. Keep your Matrix groups even if your friends use Element or another Matrix app.">
+<meta property="og:description" content="Chat in Persian or English with Nexora on the decentralized Matrix network. Learn how end-to-end encryption works and how to host your own Matrix server.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mr-inject0r.github.io/Nexora/en/">
 <meta property="og:image" content="https://mr-inject0r.github.io/Nexora/preview.png">
@@ -17,7 +17,7 @@
 <link rel="alternate" hreflang="x-default" href="https://mr-inject0r.github.io/Nexora/en/">
 <link rel="icon" href="../vector-icons/192.png">
 <link rel="stylesheet" href="../product.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Nexora Matrix Messenger", "alternateName": "پیام‌رسان نکسورا", "applicationCategory": "CommunicationApplication", "operatingSystem": "Web, Android, Windows", "url": "https://mr-inject0r.github.io/Nexora/en/", "inLanguage": "en", "description": "Use Nexora on the web, Android or Windows to chat in Persian and English. Keep your Matrix groups even if your friends use Element or another Matrix app.", "image": "https://mr-inject0r.github.io/Nexora/preview.png", "sameAs": "https://github.com/Mr-Inject0r/Nexora", "screenshot": "https://mr-inject0r.github.io/Nexora/chat.png", "softwareVersion": "0.1.0 Beta 1"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Nexora Matrix Messenger", "alternateName": "پیام‌رسان نکسورا", "applicationCategory": "CommunicationApplication", "operatingSystem": "Web, Android, Windows", "url": "https://mr-inject0r.github.io/Nexora/en/", "inLanguage": "en", "description": "Chat in Persian or English with Nexora on the decentralized Matrix network. Learn how end-to-end encryption works and how to host your own Matrix server.", "image": "https://mr-inject0r.github.io/Nexora/preview.png", "sameAs": "https://github.com/Mr-Inject0r/Nexora", "screenshot": "https://mr-inject0r.github.io/Nexora/chat.png", "softwareVersion": "0.1.0 Beta 1"}</script>
 </head>
 <body>
 <header><a class="brand" href="../"><img src="../vector-icons/192.png" width="40" height="40" alt="">Nexora</a>
@@ -26,17 +26,21 @@
 <section class="hero"><div>
 <small dir="ltr">NEXORA &nbsp; / &nbsp; BETA 01</small>
 <h1>Nexora <span>Matrix Messenger</span></h1>
-<p>Chat in Persian or English on the web, Android and Windows. Sign in with your Matrix account and keep your groups, even if your friends prefer a different Matrix app.</p>
-<div class="actions"><a class="primary" href="../">Open Nexora Web</a><a href="#download">Downloads ↓</a></div>
+<p>Choose who hosts your account. Use Nexora with a Matrix provider you trust or run your own server. Friends on other connected servers can join you, even if they use a different Matrix app.</p>
+<div class="actions"><a class="primary" href="../">Open Nexora Web</a><a href="#download">Downloads ↓</a><a href="https://github.com/Mr-Inject0r/Nexora/blob/main/docs/SELF-HOST.md">Self-host Matrix ↗</a></div>
 </div><div class="screens"><img src="../chat.png" alt="Persian conversation in Nexora"><img src="../menu.png" alt="Message reactions in dark mode"></div></section>
 <section>
-<h2>How can two apps share a group?</h2>
-<p>Think of email. You can send a message from Gmail to someone who uses Outlook. Matrix works in a similar way for chat. It connects people across compatible apps and servers.</p>
-<p>Say your study group uses Element, a messaging app for Matrix. You can open the same group in Nexora and send a message. Your classmates can reply in Element. Nobody has to recreate the group or send out new invitations.</p>
-<h2>Why choose Nexora?</h2>
-<p>Nexora builds on the open-source web version of Element. Its chat layout takes inspiration from Telegram Web. Choose Persian for right-to-left menus, a mirrored chat list and the built-in Vazir font. Open the web app in your browser without installing anything or use the same account on Android and Windows.</p>
-<h2>Which account do I need?</h2>
-<p>If you already use Element, sign in with the same Matrix account and server. New to Matrix? Ask your group which server to use, or choose one that accepts new accounts. Telegram accounts and chats do not transfer to Nexora.</p>
+<h2>Why use Nexora?</h2>
+<p>You can choose a chat app that feels natural in Persian without asking everyone else to switch. Nexora brings right-to-left menus, the Vazir font and a familiar Telegram-style layout to the web, Android and Windows. It builds on Element Web, an open-source app for the Matrix network.</p>
+<h2>Who runs the network?</h2>
+<p>Matrix is decentralized. Like email, it lets independent providers exchange messages. You choose who hosts your account. For example, your team can issue accounts on its own domain while a contractor joins the same conversation from another server using Element. Both servers must allow this connection, called federation.</p>
+<h2>Who can read my messages?</h2>
+<p>In rooms with end-to-end encryption enabled, messages are encrypted on the sending device and decrypted on participating devices. The servers cannot read the encrypted text. Check encryption before sharing sensitive information, verify the other person’s device and store your recovery key somewhere private.</p>
+<p>Servers can still see details such as room membership and message times. In a shared room, other participating servers may store copies of messages, encrypted if the room uses encryption. Anyone who can read a message can also share it.</p>
+<h2>Use an existing account or host your own server</h2>
+<p>Already use Element? Sign in with the same Matrix account and server. New to Matrix? Pick a provider that accepts new accounts. You can use Nexora without running a server. Telegram accounts and chats do not transfer.</p>
+<p>Nexora is the app you open. Synapse is the server software that manages Matrix accounts and delivers messages. Hosting it yourself lets you decide who gets an account and how you handle backups and updates. Our Docker Compose guide walks you through HTTPS, your first user and connecting Nexora.</p>
+<a class="guide" href="https://github.com/Mr-Inject0r/Nexora/blob/main/docs/SELF-HOST.md">Set up your own Matrix server</a>
 </section>
 <section id="download"><h2>Download Nexora</h2>
 <p>Use a test account for this beta. The Android app is debug-signed and the Windows files are unsigned.</p>
