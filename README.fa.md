@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/branding/mark.png" alt="" width="108"></p>
-<h1 align="center">Nexora</h1>
+<h1 align="center">پیام‌رسان نکسورا | Nexora Matrix Messenger</h1>
 <p align="center" dir="rtl">پیام‌رسان ماتریکس با رابط راست‌چین، فونت وزیر و پشتیبانی از فارسی و انگلیسی</p>
-<p align="center"><strong><a href="https://mr-inject0r.github.io/Nexora/">اجرای نکسورا در مرورگر</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-Setup.exe">نصب ویندوز</a></strong> · <a href="README.md">English</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/tag/v0.1.0-beta.1">دانلود نسخهٔ آزمایشی</a> · <a href="https://github.com/Mr-Inject0r/Nexora/issues">گزارش مشکل</a></p>
+<p align="center"><strong><a href="https://mr-inject0r.github.io/Nexora/">اجرای نکسورا در مرورگر</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-Setup.exe">نصب ویندوز</a></strong> · <a href="https://mr-inject0r.github.io/Nexora/fa/">معرفی و دانلود نکسورا</a> · <a href="README.md">English</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/tag/v0.1.0-beta.1">دانلود نسخهٔ آزمایشی</a> · <a href="https://github.com/Mr-Inject0r/Nexora/issues">گزارش مشکل</a></p>
 
 <p align="center">
   <img src="assets/screens/android.png" width="27%" alt="Android login">

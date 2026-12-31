@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/branding/mark.png" alt="" width="108"></p>
-<h1 align="center">Nexora</h1>
+<h1 align="center">Nexora Matrix Messenger</h1>
 <p align="center">A mobile-first Matrix messenger with Persian and English side by side.</p>
-<p align="center"><strong><a href="https://mr-inject0r.github.io/Nexora/">Open Nexora Web</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-Setup.exe">Windows Setup</a></strong> · <a href="README.fa.md">راهنمای فارسی</a> · <a href="#downloads">Downloads</a> · <a href="docs/BUILD.md">Build from source</a> · <a href="https://github.com/Mr-Inject0r/Nexora/issues">Report a bug</a></p>
+<p align="center"><strong><a href="https://mr-inject0r.github.io/Nexora/">Open Nexora Web</a> · <a href="https://github.com/Mr-Inject0r/Nexora/releases/download/v0.1.0-beta.1/Nexora-Setup.exe">Windows Setup</a></strong> · <a href="https://mr-inject0r.github.io/Nexora/en/">About Nexora</a> · <a href="README.fa.md">راهنمای فارسی</a> · <a href="#downloads">Downloads</a> · <a href="docs/BUILD.md">Build from source</a> · <a href="https://github.com/Mr-Inject0r/Nexora/issues">Report a bug</a></p>
 
 <p align="center">
   <img src="assets/screens/android.png" width="27%" alt="Android login">

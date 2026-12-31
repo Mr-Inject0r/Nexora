@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 import zipfile
 
+from search_pages import publish
+
 root = Path(__file__).resolve().parents[1]
 target = Path(sys.argv[1]).resolve()
 package = root / "Nexora-web.zip"
@@ -20,6 +22,6 @@ assert manifest["display"] == "standalone"
 assert {i["sizes"] for i in manifest["icons"]} >= {"192x192", "512x512"}
 for file in ["sw.js", "index.html", "config.json", *[i["src"] for i in manifest["icons"]]]:
     assert (target / file).is_file(), file
-(target / "config.mr-inject0r.github.io.json").write_bytes((target / "config.json").read_bytes())
+publish(target)
 (target / ".nojekyll").touch()
 print("Ready for project Pages", target)
