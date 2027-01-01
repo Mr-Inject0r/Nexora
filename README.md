@@ -43,19 +43,21 @@ Synapse manages accounts and delivers messages. Nexora is the app you use to cha
 
 ## Downloads
 
-**[Android 0.3 preview · Native Matrix client](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.3.0-beta.1/Nexora-Native-android.apk)** · [SHA-256](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.3.0-beta.1/Nexora-Native-android.apk.sha256) · [Build and limitations](mobile/README.md)
+**[Android 0.4 preview · Native Matrix client](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.4.0-beta.1/Nexora-Native-android.apk)** · [SHA-256](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.4.0-beta.1/Nexora-Native-android.apk.sha256) · [Build and limitations](mobile/README.md)
 
 <p align="center">
-  <img src="assets/screens/native-conversations.png" width="29%" alt="conversations">
-  <img src="assets/screens/native-chat-light.png" width="29%" alt="chat-light">
-  <img src="assets/screens/native-chat-dark.png" width="29%" alt="chat-dark">
+  <img src="assets/screens/native-rooms.png" width="29%" alt="Rooms">
+  <img src="assets/screens/native-space.png" width="29%" alt="Inside a space">
+  <img src="assets/screens/native-people.png" width="29%" alt="People search">
 </p>
 
 Android emulator screenshots from a test build with sample conversations.
 
+Use **Rooms** to create a private room or explore your server’s public directory. **Spaces** groups related rooms together. In **People**, search by name or full Matrix ID and pick up an existing conversation.
+
 Nexora now connects directly to Matrix through the native Rust SDK. No WebView is bundled. Some servers use the system browser for authorization.
 
-**Keep the previous app installed.** The new package installs separately. Keep your recovery key for encrypted history. This development-signed preview has no calls, voice recording or background push. Use a test account.
+**Keep your recovery key.** The app updates native 0.3 in place and installs alongside the older 0.2 client. This development-signed preview has no calls, voice recording or background push. Use a test account.
 
 [Previous Android 0.2 release](https://github.com/Mr-Inject0r/Nexora/releases/tag/v0.2.0-beta.1)
 

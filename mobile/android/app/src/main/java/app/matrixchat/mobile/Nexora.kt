@@ -38,6 +38,9 @@ class MatrixPanel(private val context: ReactApplicationContext) : ReactContextBa
     @ReactMethod
     fun command(payload: String) = engine.command(payload)
 
+    @ReactMethod
+    fun directory(payload: String, promise: Promise) = engine.directory(payload, promise)
+
     override fun invalidate() {
         engine.close()
         super.invalidate()

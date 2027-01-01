@@ -1,3 +1,4 @@
+import { ask, start, makeDirectory } from "./directory";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   AppRegistry,
@@ -24,6 +25,7 @@ import {
   ActivityIndicator,
   Share,
 } from "react-native";
+const { destinationFor } = require("./hubModel");
 const { server, group } = require("./model");
 const bridge = NativeModules.MatrixPanel;
 const send = (q) => bridge.command(JSON.stringify(q));
@@ -278,13 +280,17 @@ function Welcome({ methods, busy, invoke, back, switchLang }) {
     </View>
   );
 }
-function DialogRow({ item, onPress }) {
+function DialogRow({ item, onPress, onLongPress }) {
   useEffect(() => {
     if (!item.ts && !item.invited) send({ op: "preview", room: item.id });
   }, [item.id, item.ts, item.invited]);
   const { c, t, align, row, fa } = useUI();
   return (
-    <Tap onPress={onPress} style={[row, { height: 70, paddingHorizontal: 11, gap: 13 }]}>
+    <Tap
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={[row, { height: 70, paddingHorizontal: 11, gap: 13 }]}
+    >
       <Avatar item={item} />
       <View
         style={[
@@ -299,6 +305,7 @@ function DialogRow({ item, onPress }) {
         ]}
       >
         <View style={[row, { gap: 5 }]}>
+          {item.favorite && <Icon name="star" size={15} color={c.blue} />}
           {item.encrypted && <Icon name="lock_keyhole" color={c.muted} size={14} />}
           <T style={[s.fill, align, { fontWeight: "bold", fontSize: 17 }]} numberOfLines={1}>
             {item.name}
@@ -314,8 +321,11 @@ function DialogRow({ item, onPress }) {
               ? t("Invitation", "دعوت به گفت‌وگو")
               : item.locked
                 ? t("Encrypted message", "پیام رمزگذاری‌شده")
-                : item.preview}
+                : item.preview || item.topic || item.alias}
           </T>
+          {item.marked && !item.unread && (
+            <View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: c.blue }} />
+          )}
           {item.unread > 0 && (
             <View style={[s.center, s.badge, { backgroundColor: c.blue }]}>
               <T style={{ fontSize: 13, color: "white" }}>
@@ -344,6 +354,7 @@ function Day({ ts }) {
   );
 }
 const Bubble = memo(function Bubble({
+  roomId,
   item,
   own,
   above,
@@ -482,6 +493,31 @@ const Bubble = memo(function Bubble({
               )}
             </View>
           </View>
+          {item.answers?.map((a) => (
+            <Tap
+              key={a.id}
+              disabled={item.ended || !!item.status}
+              style={{
+                borderTopWidth: 0.5,
+                borderColor: c.line,
+                minHeight: 44,
+                justifyContent: "center",
+              }}
+              onPress={() =>
+                ask("vote", { room: roomId, target: item.id, answer: a.id }).catch(() =>
+                  Alert.alert(t("Vote failed", "رأی ثبت نشد")),
+                )
+              }
+            >
+              <T style={{ color: c.blue }}>
+                {a.mine ? "✓ " : ""}
+                {a.text}
+                {item.disclosed || item.ended
+                  ? " · " + a.votes.toLocaleString(fa ? "fa-IR" : "en")
+                  : ""}
+              </T>
+            </Tap>
+          ))}
           {item.reactions?.length > 0 && (
             <View style={[s.row, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
               {item.reactions.map((r) => (
@@ -502,7 +538,7 @@ const Bubble = memo(function Bubble({
     </View>
   );
 });
-const empty = { rooms: [], messages: [] };
+const empty = { spaces: [], rooms: [], messages: [] };
 function App({ language, darkTheme }) {
   const preferred = useColorScheme();
   const [fa, setFa] = useState(language === "fa"),
@@ -515,8 +551,46 @@ function App({ language, darkTheme }) {
     align = { textAlign: fa ? "right" : "left" },
     row = [s.row, { flexDirection: fa ? "row-reverse" : "row" }];
   const ui = React.useMemo(() => ({ c, fa, t, row, align }), [c, fa]);
-  const [data, setData] = useState(empty),
-    [methods, setMethods] = useState(),
+  const [data, setData] = useState(empty);
+  const [page, setPage] = useState(null),
+    [route, navigate] = useState(start),
+    [refresh, setRefresh] = useState(0),
+    [destination, setDestination] = useState(null);
+  const dialog = (kind, item, context) => {
+    Keyboard.dismiss();
+    setPage({ kind, item, context });
+    setSheet(kind === "new" ? "new" : "hub");
+  };
+  const bump = () => setRefresh((n) => n + 1);
+  const joined = ({ id, space, encrypted }) => {
+    close();
+    setSearch(false);
+    setQuery("");
+    setDestination({ id, space, encrypted });
+  };
+  useEffect(() => {
+    if (!destination) return;
+    const space = destinationFor(destination, data);
+    if (!space) return;
+    if (space.space) {
+      if (active.current) open(null);
+      navigate({ tab: "spaces", path: [space] });
+    } else open(space.id);
+    setDestination(null);
+  }, [destination, data]);
+  useEffect(() => {
+    if (!destination) return;
+    const timer = setTimeout(() => {
+      setDestination(null);
+      Alert.alert(t("Waiting for sync", "منتظر همگام‌سازی با سرور"));
+    }, 15000);
+    return () => clearTimeout(timer);
+  }, [destination]);
+  useEffect(() => {
+    const index = route.path.findIndex((r) => !data.spaces.some((v) => v.id === r.id));
+    if (index >= 0) navigate({ ...route, path: route.path.slice(0, index) });
+  }, [route, data.spaces]);
+  const [methods, setMethods] = useState(),
     [busy, setBusy] = useState(true);
   const [sheet, setSheet] = useState(null),
     [value, setValue] = useState(""),
@@ -575,7 +649,9 @@ function App({ language, darkTheme }) {
     else if (search) {
       setSearch(false);
       setQuery("");
-    } else if (methods) setMethods(null);
+    } else if (route.path.length) navigate({ ...route, path: route.path.slice(0, -1) });
+    else if (route.tab !== "chats") navigate(start);
+    else if (methods) setMethods(null);
     else return false;
     return true;
   };
@@ -607,6 +683,9 @@ function App({ language, darkTheme }) {
         setBusy(false);
         setMethods(null);
         setData(empty);
+        navigate(start);
+        setDestination(null);
+        setPage(null);
         setId(null);
         close();
         setReply(null);
@@ -625,7 +704,7 @@ function App({ language, darkTheme }) {
         break;
       case "joined":
         setBusy(false);
-        open(state.room);
+        joined({ id: state.room, space: state.space });
         break;
       case "older":
         loading.current = false;
@@ -768,7 +847,6 @@ function App({ language, darkTheme }) {
     }
   };
   const header = [row, { height: 56, backgroundColor: c.bar, paddingHorizontal: 4 }];
-  const rows = data.rooms.filter((r) => r.name.toLowerCase().includes(query.trim().toLowerCase()));
   const langLabel = fa ? "English" : "فارسی";
   const option = (icon, label, fn, danger = false) => (
     <Tap style={[row, { gap: 20, minHeight: 50, paddingHorizontal: 20 }]} onPress={fn}>
@@ -831,77 +909,23 @@ function App({ language, darkTheme }) {
         {!data.user ? (
           <Welcome {...{ methods, busy, invoke, back, switchLang }} />
         ) : !room ? (
-          <>
-            <View style={header}>
-              <Tool
-                name={search ? "arrow_left" : "menu"}
-                flip={search && fa}
-                label={t("Menu", "منو")}
-                action={() => (search ? back() : setSheet("menu"))}
-              />
-              {search ? (
-                <Entry
-                  style={[s.fill, s.white]}
-                  placeholderTextColor="#c8dce9"
-                  placeholder={t("Search", "جست‌وجو")}
-                  autoFocus
-                  value={query}
-                  onChangeText={setQuery}
-                />
-              ) : (
-                <T
-                  style={[
-                    s.fill,
-                    s.white,
-                    align,
-                    { fontSize: 20, fontWeight: "600", paddingHorizontal: 10 },
-                  ]}
-                >
-                  {data.offline ? t("Connecting…", "در حال اتصال…") : t("Nexora", "نکسورا")}
-                </T>
-              )}
-              <Tool
-                name={search ? "x" : "search"}
-                label={t("Search", "جست‌وجو")}
-                action={() => (search ? setQuery("") : setSearch(true))}
-              />
-            </View>
-            <FlatList
-              data={rows}
-              keyboardDismissMode="on-drag"
-              keyboardShouldPersistTaps="handled"
-              keyExtractor={(r) => r.id}
-              contentContainerStyle={{ paddingBottom: 80, flexGrow: 1 }}
-              renderItem={({ item }) => <DialogRow item={item} onPress={() => open(item.id)} />}
-              ListEmptyComponent={
-                <View style={[s.center, s.fill]}>
-                  <Icon name={search ? "search" : "message_circle"} size={52} color={c.muted} />
-                  <T style={{ color: c.muted, margin: 15 }}>
-                    {search
-                      ? t("No results", "نتیجه‌ای پیدا نشد")
-                      : data.offline
-                        ? t("Syncing chats…", "در حال دریافت پیام‌ها…")
-                        : t("Start a conversation", "اولین گفت‌وگو را شروع کنید")}
-                  </T>
-                </View>
-              }
-            />
-            <Tap
-              style={[
-                s.fab,
-                s.center,
-                { backgroundColor: c.blue },
-                fa ? { left: 16 } : { right: 16 },
-              ]}
-              accessibilityLabel={t("New chat", "گفت‌وگوی جدید")}
-              onPress={() => {
-                Keyboard.dismiss();
-                setSheet("new");
-              }}
-            >
-              <Icon name="pencil" />
-            </Tap>
-          </>
+          <Hub
+            {...{
+              data,
+              route,
+              navigate,
+              open,
+              dialog,
+              header,
+              search,
+              setSearch,
+              query,
+              setQuery,
+              back,
+              refresh,
+            }}
+            menu={() => setSheet("menu")}
+          />
         ) : (
           <View style={[s.fill, { backgroundColor: c.wall }]}>
             <Image
@@ -924,7 +948,7 @@ function App({ language, darkTheme }) {
                 label={t("Back", "بازگشت")}
                 action={() => open(null)}
               />
-              <Tap style={[row, s.fill, { gap: 10 }]} onPress={() => setSheet("profile")}>
+              <Tap style={[row, s.fill, { gap: 10 }]} onPress={() => dialog("manage", room)}>
                 <Avatar item={room} size={42} />
                 <View style={s.fill}>
                   <T
@@ -949,7 +973,7 @@ function App({ language, darkTheme }) {
               <Tool
                 name="ellipsis_vertical"
                 label={t("Options", "گزینه‌ها")}
-                action={() => setSheet("profile")}
+                action={() => dialog("manage", room)}
               />
             </View>
             <FlatList
@@ -980,6 +1004,7 @@ function App({ language, darkTheme }) {
               onEndReached={loadEarlier}
               renderItem={({ item, index }) => (
                 <Bubble
+                  roomId={id}
                   item={item}
                   own={item.sender === data.user}
                   direct={room.direct}
@@ -1132,6 +1157,22 @@ function App({ language, darkTheme }) {
                       {data.user}
                     </T>
                   </View>
+                  {option("user_round", t("My profile", "پروفایل من"), () => dialog("account"))}
+                  {option("ban", t("Ignored users", "افراد مسدودشده"), () => dialog("ignored"))}
+                  {option("check_check", t("Mark all as read", "خواندن همه"), () =>
+                    Alert.alert(t("Mark all as read?", "همه خوانده‌شده علامت بخورند؟"), "", [
+                      { text: t("Cancel", "انصراف") },
+                      {
+                        text: t("Confirm", "تأیید"),
+                        onPress: () => {
+                          close();
+                          ask("readAll").catch(() =>
+                            Alert.alert(t("Action failed", "درخواست انجام نشد")),
+                          );
+                        },
+                      },
+                    ]),
+                  )}
                   {option("pencil", t("New chat", "گفت‌وگوی جدید"), () => setSheet("new"))}
                   {option(
                     "key_round",
@@ -1159,27 +1200,23 @@ function App({ language, darkTheme }) {
                   )}
                 </>
               )}
-              {sheet === "profile" && room && (
-                <>
-                  <View style={[s.center, { paddingHorizontal: 18 }]}>
-                    <Avatar item={room} size={82} />
-                    <T style={s.title}>{room.name}</T>
-                    <T selectable style={{ fontSize: 13, color: c.muted, marginBottom: 10 }}>
-                      {room.id}
-                    </T>
-                    {!!room.topic && <T style={align}>{room.topic}</T>}
-                  </View>
-                  {room.encrypted &&
-                    option("shield_check", t("Recover keys", "بازیابی کلیدها"), () =>
-                      setSheet("recover"),
-                    )}
-                  {option(
-                    "log_out",
-                    t("Leave room", "ترک گفت‌وگو"),
-                    () => confirm("leave", t("Leave this room?", "از این گفت‌وگو خارج می‌شوید؟")),
-                    true,
-                  )}
-                </>
+              {sheet === "hub" && page && (
+                <Panel
+                  key={page.kind + page.item?.id}
+                  {...{
+                    page,
+                    data,
+                    open,
+                    dialog,
+                    option,
+                    close,
+                    setSheet,
+                    invoke,
+                    joined,
+                    bump,
+                    confirm,
+                  }}
+                />
               )}
               {(sheet === "recover" || sheet === "new") && (
                 <View style={{ paddingHorizontal: 20 }}>
@@ -1239,7 +1276,40 @@ function App({ language, darkTheme }) {
                     close();
                     Share.share({ message: more.text });
                   })}
+                  {more.sender !== data.user &&
+                    option("user_round", t("Profile", "پروفایل"), () =>
+                      dialog("person", { id: more.sender, name: more.name, avatar: more.avatar }),
+                    )}
+                  {!more.status &&
+                    option(
+                      "pin",
+                      room?.pinIds?.includes(more.id)
+                        ? t("Unpin", "برداشتن سنجاق")
+                        : t("Pin", "سنجاق کردن"),
+                      () => dialog("pin", { ...room, event: more.id }),
+                    )}
+                  {more.answers &&
+                    !more.status &&
+                    !more.ended &&
+                    more.sender === data.user &&
+                    option("circle_check", t("End poll", "پایان نظرسنجی"), () =>
+                      Alert.alert(t("End poll?", "نظرسنجی پایان یابد؟"), "", [
+                        { text: t("Cancel", "انصراف") },
+                        {
+                          text: t("Confirm", "تأیید"),
+                          onPress: () => {
+                            close();
+                            ask("endPoll", {
+                              room: id,
+                              target: more.id,
+                              text: t("Poll ended", "نظرسنجی به پایان رسید"),
+                            }).catch(() => Alert.alert(t("Action failed", "درخواست انجام نشد")));
+                          },
+                        },
+                      ]),
+                    )}
                   {more.editable &&
+                    !more.answers &&
                     !more.status &&
                     !more.media &&
                     option("pencil", t("Edit", "ویرایش"), () => {
@@ -1286,7 +1356,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 6,
     justifyContent: "center",
   },
-  fab: { position: "absolute", height: 56, width: 56, borderRadius: 28, bottom: 16, elevation: 5 },
   bubble: {
     maxWidth: "81%",
     minWidth: 70,
@@ -1312,5 +1381,17 @@ const s = StyleSheet.create({
     marginVertical: 4,
     backgroundColor: "#5792c515",
   },
+});
+const { Hub, Panel } = makeDirectory({
+  T,
+  Tap,
+  Icon,
+  Tool,
+  Avatar,
+  Entry,
+  Action,
+  DialogRow,
+  useUI,
+  s,
 });
 AppRegistry.registerComponent("Nexora", () => App);

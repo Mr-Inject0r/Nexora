@@ -36,7 +36,13 @@ internal class NativeTimeline(private val user: String, private val changed: (Na
         }
         if (source != null) sources[id] = source
         val profile = e.senderProfile as? ProfileDetails.Ready
-        return JSONObject().put("id",id).put("sender",e.sender).put("name",profile?.displayName ?: e.sender)
+        val poll=msg.kind as? MsgLikeKind.Poll
+        return JSONObject().put("id",id)
+            .put("answers",poll?.let { JSONArray(it.answers.map { answer ->
+                val voters=poll.votes[answer.id].orEmpty()
+                JSONObject().put("id",answer.id).put("text",answer.text)
+                    .put("votes",voters.size).put("mine",user in voters)
+            }) }).put("ended",poll?.endTime!=null).put("disclosed",poll?.kind==PollKind.DISCLOSED).put("sender",e.sender).put("name",profile?.displayName ?: e.sender)
             .put("avatar",profile?.avatarUrl).put("text",body).put("ts",e.timestamp.toLong())
             .put("encrypted",msg.kind is MsgLikeKind.UnableToDecrypt).put("reply",msg.inReplyTo?.eventId())
             .put("editable",e.isEditable).put("media",source!=null).put("image",type is MessageType.Image)

@@ -10,6 +10,8 @@ import java.net.URI
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.sync.withPermit
+import com.facebook.react.bridge.Promise
 import org.json.JSONArray
 import org.json.JSONObject
 import org.matrix.rustcomponents.sdk.*
@@ -34,6 +36,29 @@ class MatrixEngine(private val context: ReactApplicationContext) {
     private var rows: NativeTimeline? = null
     private var selected: String? = null
     private var roomList = JSONArray()
+    private var spaces = JSONArray()
+    private val requests = kotlinx.coroutines.sync.Semaphore(3)
+    fun directory(payload:String,promise:Promise) {
+        val current=client
+        if(current==null) { promise.reject("AUTH","Signed out");return }
+        scope.launch {
+            try {
+                val req=JSONObject(payload)
+                val result=withTimeout(30000L) {
+                    requests.withPermit {
+                        check(current===client)
+                        browse(current,req)
+                    }
+                }
+                check(current===client)
+                if(req.getString("op") !in setOf("users","profile","public","members","children","rights","ignored","account"))
+                    refresh.trySend(Unit)
+                promise.resolve(result.toString())
+            } catch (e:Exception) {
+                promise.reject("MATRIX",e.javaClass.simpleName)
+            }
+        }
+    }
     private var connected = false
     private var pendingFile: JSONObject? = null
     private var pendingSave: MediaSource? = null
@@ -143,10 +168,12 @@ class MatrixEngine(private val context: ReactApplicationContext) {
         }
     }
     private suspend fun loadRooms(c: Client) {
-        val summaries = c.rooms().filter { !it.isSpace() && it.membership() in setOf(Membership.JOINED,Membership.INVITED) }
+        val summaries = c.rooms().filter { it.membership() in setOf(Membership.JOINED,Membership.INVITED) }
             .map { r ->
                 val info=r.roomInfo()
-                val e=r.latestEvent()
+                val space=r.isSpace()
+                val direct=!space && (info.isDm || info.isDirect)
+                val e=if(space) null else r.latestEvent()
                 val preview=when(e) {
                     is LatestEventValue.Remote -> e.content.message()
                     is LatestEventValue.Local -> e.content.message()
@@ -161,18 +188,22 @@ class MatrixEngine(private val context: ReactApplicationContext) {
                 JSONObject().put("id",r.id()).put("name",info.displayName ?: info.rawName ?: r.id())
                     .put("avatar",info.avatarUrl).put("unread",info.numUnreadMessages.toLong())
                     .put("encrypted",info.encryptionState==EncryptionState.ENCRYPTED)
-                    .put("members",info.joinedMembersCount.toLong()).put("direct",info.isDm)
+                    .put("members",info.joinedMembersCount.toLong()).put("direct",direct)
+                    .put("space",space).put("favorite",info.isFavourite).put("alias",info.canonicalAlias)
+                    .put("marked",info.isMarkedUnread).put("pinIds",JSONArray(info.pinnedEventIds.orEmpty()))
+                    .put("peer",if(direct) peer(r,info) else null)
                     .put("invited",info.membership==Membership.INVITED).put("topic",info.topic)
                     .put("ts",fallback?.optLong("ts") ?: ts).put("preview",(fallback?.optString("text") ?: preview?.body())?.take(130))
                     .put("locked",fallback?.optBoolean("encrypted") ?: (preview?.kind is MsgLikeKind.UnableToDecrypt))
             }.sortedByDescending { it.optLong("ts") }
-        if (selected!=null && summaries.none { it.optString("id")==selected }) clearRoom()
-        roomList = JSONArray(summaries)
+        if (selected!=null && summaries.none { it.optString("id")==selected && !it.optBoolean("space") }) clearRoom()
+        roomList = JSONArray(summaries.filterNot { it.optBoolean("space") })
+        spaces = JSONArray(summaries.filter { it.optBoolean("space") })
         publish()
     }
     private fun publish() {
         val c=client ?: return
-        emit(event("data").put("rooms",roomList).put("user",c.userId()).put("active",selected)
+        emit(event("data").put("rooms",roomList).put("spaces",spaces).put("user",c.userId()).put("active",selected)
             .put("writable",timeline!=null).put("messages",rows?.messages() ?: JSONArray())
             .put("historyDone",historyDone).put("offline",!connected))
     }
@@ -339,6 +370,7 @@ class MatrixEngine(private val context: ReactApplicationContext) {
                 connected=false
                 previews.clear()
                 roomList=JSONArray()
+                spaces=JSONArray()
                 vault.clear()
                 prefs.edit().remove("folder").commit()
                 c.close()
@@ -353,7 +385,7 @@ class MatrixEngine(private val context: ReactApplicationContext) {
                     c.getRoom(created) ?: c.awaitRoomRemoteEcho(created)
                 } else c.joinRoomByIdOrAlias(target,emptyList())
                 loadRooms(c)
-                emit(event("joined").put("room",room.id()))
+                emit(event("joined").put("room",room.id()).put("space",room.isSpace()))
             }
             "accept","leave" -> {
                 val room=requireNotNull(c.getRoom(id))
