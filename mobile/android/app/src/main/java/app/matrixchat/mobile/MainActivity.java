@@ -11,7 +11,40 @@ import com.facebook.react.ReactHost;
 import com.facebook.react.interfaces.fabric.ReactSurface;
 import java.util.Locale;
 
-public final class MainActivity extends FragmentActivity {
+public final class MainActivity extends FragmentActivity implements com.facebook.react.modules.core.PermissionAwareActivity {
+    private AppGate gate;
+    private com.facebook.react.modules.core.PermissionListener listener;
+    @Override public void requestPermissions(String[] permissions,int request,com.facebook.react.modules.core.PermissionListener callback) {
+        listener=callback;
+        requestPermissions(permissions,request);
+    }
+    @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results) {
+        super.onRequestPermissionsResult(request,permissions,results);
+        if(listener!=null && listener.onRequestPermissionsResult(request,permissions,results)) listener=null;
+    }
+    boolean ready() { return !gate.getLocked() && hasWindowFocus(); }
+    void configureLock() { gate.configure(); }
+    String takeRoom(){
+        if(gate.getLocked()) return null;
+        String id=getIntent().getStringExtra("notificationRoom");
+        getIntent().removeExtra("notificationRoom");
+        return id;
+    }
+    private void protect() {
+        if(gate.enabled()) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+    }
+    boolean isLocked() { return gate.getLocked(); }
+    void unlocked() {
+        protect();
+        if(host.getCurrentReactContext()!=null) host.getCurrentReactContext().emitDeviceEvent("nxUnlocked",gate.enabled());
+    }
+    @Override protected void onStop() {
+        gate.stop();
+        if(gate.getLocked() && host.getCurrentReactContext()!=null)
+            host.getCurrentReactContext().emitDeviceEvent("nxLocked",true);
+        super.onStop();
+    }
     private ReactHost host;
     private ReactSurface screen;
     private FrameLayout layout;
@@ -22,10 +55,14 @@ public final class MainActivity extends FragmentActivity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        gate=new AppGate(this);
+        protect();
+        if(gate.getLocked()) getWindow().getDecorView().setVisibility(android.view.View.INVISIBLE);
         layout = new FrameLayout(this);
         layout.setBackgroundColor(0xff477da7);
         host=((Nexora)getApplication()).getReactHost();
         Bundle props=new Bundle();
+        props.putBoolean("protectedStart",gate.getLocked());
         props.putString("language",getSharedPreferences("ui",0).getString("language",
                 "fa".equals(Locale.getDefault().getLanguage())?"fa":"en"));
         if (getSharedPreferences("ui",0).contains("dark"))
@@ -52,6 +89,8 @@ public final class MainActivity extends FragmentActivity {
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
+        if(!gate.getLocked()) unlocked();
         if (intent.getData()!=null && host.getCurrentReactContext()!=null)
             host.getCurrentReactContext().emitDeviceEvent("matrixCallback",intent.getDataString());
     }
@@ -60,6 +99,7 @@ public final class MainActivity extends FragmentActivity {
     }
     @Override protected void onResume(){
         super.onResume();
+        gate.resume();
         host.onHostResume(this,()->moveTaskToBack(true));
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration config) {
@@ -76,6 +116,7 @@ public final class MainActivity extends FragmentActivity {
         super.onPause();
     }
     @Override protected void onDestroy() {
+        gate.stop();
         screen.stop();
         host.onHostDestroy(this);
         super.onDestroy();

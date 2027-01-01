@@ -2,6 +2,8 @@ import { ask, start, makeDirectory } from "./directory";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   AppRegistry,
+  Platform,
+  PermissionsAndroid,
   View,
   Text,
   Image,
@@ -355,6 +357,8 @@ function Day({ ts }) {
 }
 const Bubble = memo(function Bubble({
   roomId,
+  playing,
+  recording,
   item,
   own,
   above,
@@ -419,7 +423,14 @@ const Bubble = memo(function Bubble({
           ]}
           onLongPress={() => menu(item)}
           delayLongPress={360}
-          onPress={() => (item.media || item.encrypted ? media(item) : Keyboard.dismiss())}
+          onPress={() =>
+            item.audio
+              ? !recording &&
+                send({ op: playing ? "audioStop" : "play", room: roomId, event: item.id })
+              : item.media || item.encrypted
+                ? media(item)
+                : Keyboard.dismiss()
+          }
         >
           {!own && !direct && start && (
             <T style={{ color: c.blue, fontSize: 14, fontWeight: "600" }} numberOfLines={1}>
@@ -468,11 +479,18 @@ const Bubble = memo(function Bubble({
                 textAlign: /^[\u0600-\u06ff]/.test(item.text) ? "right" : "left",
               }}
             >
-              {item.encrypted
-                ? t("Recover keys", "بازیابی کلیدها")
-                : item.media
-                  ? "↓ " + item.text
-                  : item.text}
+              {item.audio ? (
+                <>
+                  <Icon name={playing ? "pause" : "play"} size={18} color={c.blue} />{" "}
+                  {t("Voice", "پیام صوتی")} · {duration(item.duration)}
+                </>
+              ) : item.encrypted ? (
+                t("Recover keys", "بازیابی کلیدها")
+              ) : item.media ? (
+                "↓ " + item.text
+              ) : (
+                item.text
+              )}
             </T>
             <View style={[s.row, { gap: 3, paddingBottom: 1 }]}>
               <T style={{ fontSize: 11, color: stamp }}>{clock(item.ts, fa)}</T>
@@ -539,7 +557,44 @@ const Bubble = memo(function Bubble({
   );
 });
 const empty = { spaces: [], rooms: [], messages: [] };
-function App({ language, darkTheme }) {
+function duration(seconds = 0) {
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+function Recording({ cancel, submit }) {
+  const { row, c, t } = useUI();
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const now = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - now) / 1000)), 500);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <View style={row}>
+      <Tool name="trash_2" color="#e45148" label={t("Discard", "حذف ضبط")} action={cancel} />
+      <Icon name="mic" size={19} color="#e45148" />
+      <T style={[s.fill, { textAlign: "center" }]}>
+        {t("Recording", "در حال ضبط")} · {duration(seconds)}
+      </T>
+      {seconds > 0 ? (
+        <Tool
+          name="send_horizontal"
+          label={t("Send voice message", "ارسال پیام صوتی")}
+          action={submit}
+          color={c.blue}
+        />
+      ) : (
+        <View style={s.tool} />
+      )}
+    </View>
+  );
+}
+function App({ language, darkTheme, protectedStart }) {
+  const [locked, setLocked] = useState(protectedStart),
+    [prefs, setPrefs] = useState({}),
+    [audio, setAudio] = useState({}),
+    [verification, setVerification] = useState(null);
+  const noticed = useRef(null);
+  const recording = audio.state === "recording";
   const preferred = useColorScheme();
   const [fa, setFa] = useState(language === "fa"),
     [dark, setDark] = useState(darkTheme ?? preferred === "dark");
@@ -623,6 +678,41 @@ function App({ language, darkTheme }) {
     setBusy(true);
     send(q);
   };
+  const permit = async (...permissions) => {
+    try {
+      const results = await PermissionsAndroid.requestMultiple(permissions);
+      if (permissions.every((p) => results[p] === PermissionsAndroid.RESULTS.GRANTED)) return true;
+    } catch {}
+    Alert.alert(
+      t("Permission needed", "دسترسی لازم است"),
+      t(
+        "Allow access in Android settings to use this feature.",
+        "برای استفاده از این قابلیت، دسترسی را در تنظیمات اندروید فعال کنید.",
+      ),
+    );
+    return false;
+  };
+  const mic = PermissionsAndroid.PERMISSIONS.RECORD_AUDIO;
+  const record = async () => {
+    Keyboard.dismiss();
+    setEmoji(false);
+    if ((await permit(mic)) && active.current === id) send({ op: "voiceStart", room: id });
+  };
+  const call = async (video) => {
+    const joining = !!room.calling;
+    if (!(await permit(mic, ...(video ? [PermissionsAndroid.PERMISSIONS.CAMERA] : [])))) return;
+    if (active.current === id) send({ op: "call", room: id, video, joining });
+  };
+  const alerts = async () => {
+    if (
+      !prefs.alerts &&
+      Platform.Version >= 33 &&
+      !(await permit(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS))
+    )
+      return;
+    send({ op: "alerts", enabled: !prefs.alerts });
+  };
+  const verify = (action) => send({ op: "verify", action, proof: verification?.proof });
   const open = (next) => {
     Keyboard.dismiss();
     close();
@@ -642,7 +732,13 @@ function App({ language, darkTheme }) {
     if (edit) setText(drafts.current.get(id) || "");
   };
   const back = () => {
-    if (sheet) close();
+    if (
+      sheet === "verification" &&
+      ["waiting", "incoming", "confirming", "compare"].includes(verification?.step)
+    )
+      verify("cancel");
+    else if (sheet) close();
+    else if (recording) send({ op: "audioStop" });
     else if (emoji) setEmoji(false);
     else if (edit || reply) cancelEdit();
     else if (id) open(null);
@@ -662,7 +758,53 @@ function App({ language, darkTheme }) {
   const handler = useRef();
   handler.current = (state) => {
     switch (state.type) {
+      case "audio":
+        setAudio(state);
+        if (state.state === "failed")
+          Alert.alert(t("Could not play or record audio", "ضبط یا پخش صدا انجام نشد"));
+        if (state.state === "limit")
+          Alert.alert(
+            t(
+              "Recording discarded at the 10 minute limit",
+              "زمان ضبط از ۱۰ دقیقه گذشت و فایل حذف شد",
+            ),
+          );
+        break;
+      case "settings":
+        setPrefs(state);
+        break;
+      case "verification":
+        setVerification(state);
+        setSheet("verification");
+        if (state.step === "done") send({ op: "settings" });
+        break;
+      case "notice":
+        noticed.current = state.room;
+        if (data.rooms.some((r) => r.id === state.room)) {
+          noticed.current = null;
+          open(state.room);
+        }
+        break;
+      case "ring":
+        if (!locked)
+          Alert.alert(
+            t("Incoming call", "تماس ورودی"),
+            data.rooms.find((r) => r.id === state.room)?.name || "",
+            [
+              { text: t("Dismiss", "بستن") },
+              { text: t("View call", "نمایش تماس"), onPress: () => open(state.room) },
+            ],
+          );
+        break;
       case "data":
+        if (!data.user) {
+          send({ op: "settings" });
+          send({ op: "notification" });
+        }
+        if (noticed.current && state.rooms.some((r) => r.id === noticed.current)) {
+          open(noticed.current);
+          noticed.current = null;
+        }
         setBusy(false);
         setData(state);
         if (active.current && !state.rooms.some((r) => r.id === active.current)) {
@@ -682,6 +824,10 @@ function App({ language, darkTheme }) {
       case "auth":
         setBusy(false);
         setMethods(null);
+        setPrefs({});
+        setVerification(null);
+        setAudio({});
+        noticed.current = null;
         setData(empty);
         navigate(start);
         setDestination(null);
@@ -759,6 +905,20 @@ function App({ language, darkTheme }) {
             "Check the file and its size (16 MB maximum).",
             "فایل باید سالم و حداکثر ۱۶ مگابایت باشد.",
           ),
+          call: t(
+            "Call unavailable. Check MatrixRTC support and permissions. Calls require ARM or x86_64.",
+            "تماس در دسترس نیست. پشتیبانی سرور از MatrixRTC و مجوزهای گوشی را بررسی کنید. تماس به ARM یا x86_64 نیاز دارد.",
+          ),
+          voiceStart: t("Microphone unavailable", "میکروفون در دسترس نیست"),
+          voiceSend: t("Voice message not sent", "پیام صوتی ارسال نشد"),
+          alerts: t(
+            "Could not start notifications. Check Android settings.",
+            "اعلان‌ها فعال نشدند. تنظیمات اندروید را بررسی کنید.",
+          ),
+          verify: t(
+            "Could not verify. Check the other device and try again.",
+            "تأیید انجام نشد. دستگاه دیگر را بررسی کنید و دوباره تلاش کنید.",
+          ),
           recover: t("Check your recovery key.", "کلید بازیابی را بررسی کنید."),
           sync: t(
             "Could not restore your session. Restart to retry.",
@@ -779,6 +939,13 @@ function App({ language, darkTheme }) {
   };
   useEffect(() => {
     const subs = [
+      DeviceEventEmitter.addListener("nxLocked", () => setLocked(true)),
+      DeviceEventEmitter.addListener("nxUnlocked", () => {
+        setLocked(false);
+        send({ op: "sync" });
+        send({ op: "settings" });
+        send({ op: "notification" });
+      }),
       DeviceEventEmitter.addListener("matrixState", (raw) => handler.current(JSON.parse(raw))),
       DeviceEventEmitter.addListener("matrixCallback", (url) => send({ op: "callback", url })),
       DeviceEventEmitter.addListener("matrixUpload", (uri) =>
@@ -788,7 +955,14 @@ function App({ language, darkTheme }) {
         send({ op: "save", room: active.current, uri }),
       ),
     ];
-    send({ op: "sync" });
+    if (!protectedStart) send({ op: "sync" });
+    else
+      bridge.locked().then((value) => {
+        if (!value) {
+          setLocked(false);
+          send({ op: "sync" });
+        }
+      });
     return () => subs.forEach((sub) => sub.remove());
   }, []);
   const bottom = useRef(true);
@@ -902,6 +1076,7 @@ function App({ language, darkTheme }) {
       ))}
     </View>
   );
+  if (locked) return <View style={[s.fill, { backgroundColor: "#182738" }]} />;
   return (
     <C.Provider value={ui}>
       <View style={[s.fill, { backgroundColor: c.bg, direction: "ltr" }]}>
@@ -958,18 +1133,42 @@ function App({ language, darkTheme }) {
                     {room.name}
                   </T>
                   <T style={[align, { color: "#e1effb", fontSize: 13 }]} numberOfLines={1}>
-                    {room.direct
-                      ? room.encrypted
-                        ? t("Encrypted", "رمزگذاری‌شده")
-                        : t("Direct chat", "گفت‌وگوی دونفره")
-                      : !room.members
-                        ? t("Group chat", "گفت‌وگوی گروهی")
-                        : room.members.toLocaleString(fa ? "fa-IR" : "en") +
-                          " " +
-                          t("members", "عضو")}
+                    {room.calling
+                      ? t("Call in progress", "تماس در جریان است")
+                      : room.direct
+                        ? room.encrypted
+                          ? t("Encrypted", "رمزگذاری‌شده")
+                          : t("Direct chat", "گفت‌وگوی دونفره")
+                        : !room.members
+                          ? t("Group chat", "گفت‌وگوی گروهی")
+                          : room.members.toLocaleString(fa ? "fa-IR" : "en") +
+                            " " +
+                            t("members", "عضو")}
                   </T>
                 </View>
               </Tap>
+              {data.writable && !recording && (
+                <>
+                  <Tool
+                    name="phone"
+                    color={room.calling ? "#baffb8" : "white"}
+                    label={
+                      room.calling ? t("Join audio", "پیوستن با صدا") : t("Voice call", "تماس صوتی")
+                    }
+                    action={() => call(false)}
+                  />
+                  <Tool
+                    name="video"
+                    color={room.calling ? "#baffb8" : "white"}
+                    label={
+                      room.calling
+                        ? t("Join video", "پیوستن با تصویر")
+                        : t("Video call", "تماس تصویری")
+                    }
+                    action={() => call(true)}
+                  />
+                </>
+              )}
               <Tool
                 name="ellipsis_vertical"
                 label={t("Options", "گزینه‌ها")}
@@ -1005,6 +1204,8 @@ function App({ language, darkTheme }) {
               renderItem={({ item, index }) => (
                 <Bubble
                   roomId={id}
+                  playing={audio.id === item.id}
+                  recording={recording}
                   item={item}
                   own={item.sender === data.user}
                   direct={room.direct}
@@ -1046,50 +1247,67 @@ function App({ language, darkTheme }) {
                     />
                   </View>
                 )}
-                <View style={[s.row, { alignItems: "flex-end" }]}>
-                  <Tool
-                    name="smile"
-                    color={c.muted}
-                    label={t("Emoji", "شکلک")}
-                    action={() => {
-                      Keyboard.dismiss();
-                      setEmoji(!emoji);
-                    }}
+                {recording ? (
+                  <Recording
+                    cancel={() => send({ op: "audioStop" })}
+                    submit={() => send({ op: "voiceSend", room: id, reply: reply?.id })}
                   />
-                  <Entry
-                    multiline
-                    ref={input}
-                    onFocus={() => setEmoji(false)}
-                    value={text}
-                    onChangeText={setText}
-                    placeholder={t("Message", "پیام")}
-                    style={[
-                      s.fill,
-                      {
-                        maxHeight: Math.min(135, height * 0.24),
-                        fontSize: 18,
-                        paddingVertical: 10,
-                      },
-                    ]}
-                  />
-                  {submitting ? (
-                    <ActivityIndicator style={s.tool} />
-                  ) : text.trim() ? (
+                ) : (
+                  <View style={[s.row, { alignItems: "flex-end" }]}>
                     <Tool
-                      name={edit ? "check" : "send_horizontal"}
-                      label={t("Send", "ارسال")}
-                      color={c.blue}
-                      action={submit}
-                    />
-                  ) : (
-                    <Tool
-                      name="paperclip"
+                      name="smile"
                       color={c.muted}
-                      label={t("File", "فایل")}
-                      action={() => send({ op: "attach", room: id, reply: reply?.id })}
+                      label={t("Emoji", "شکلک")}
+                      action={() => {
+                        Keyboard.dismiss();
+                        setEmoji(!emoji);
+                      }}
                     />
-                  )}
-                </View>
+                    <Entry
+                      multiline
+                      ref={input}
+                      onFocus={() => setEmoji(false)}
+                      value={text}
+                      onChangeText={setText}
+                      placeholder={t("Message", "پیام")}
+                      style={[
+                        s.fill,
+                        {
+                          maxHeight: Math.min(135, height * 0.24),
+                          fontSize: 18,
+                          paddingVertical: 10,
+                        },
+                      ]}
+                    />
+                    {submitting ? (
+                      <ActivityIndicator style={s.tool} />
+                    ) : text.trim() ? (
+                      <Tool
+                        name={edit ? "check" : "send_horizontal"}
+                        label={t("Send", "ارسال")}
+                        color={c.blue}
+                        action={submit}
+                      />
+                    ) : (
+                      <>
+                        {!edit && (
+                          <Tool
+                            name="mic"
+                            color={c.blue}
+                            label={t("Record voice message", "ضبط پیام صوتی")}
+                            action={record}
+                          />
+                        )}
+                        <Tool
+                          name="paperclip"
+                          color={c.muted}
+                          label={t("File", "فایل")}
+                          action={() => send({ op: "attach", room: id, reply: reply?.id })}
+                        />
+                      </>
+                    )}
+                  </View>
+                )}
                 {emoji && (
                   <ScrollView style={{ maxHeight: height * 0.33 }}>
                     {emojis(24, (i) => setText((v) => v + i))}
@@ -1099,7 +1317,7 @@ function App({ language, darkTheme }) {
             )}
           </View>
         )}
-        <Modal transparent visible={!!sheet} animationType="fade" onRequestClose={close}>
+        <Modal transparent visible={!!sheet} animationType="fade" onRequestClose={back}>
           <View
             style={{
               flex: 1,
@@ -1111,7 +1329,7 @@ function App({ language, darkTheme }) {
             <Pressable
               accessibilityLabel={t("Close", "بستن")}
               style={StyleSheet.absoluteFill}
-              onPress={close}
+              onPress={back}
             />
             <ScrollView
               keyboardShouldPersistTaps="handled"
@@ -1138,6 +1356,80 @@ function App({ language, darkTheme }) {
                   backgroundColor: c.line,
                 }}
               />
+              {sheet === "verification" && verification && (
+                <View style={{ paddingHorizontal: 20, gap: 12 }}>
+                  <T style={[s.title, { textAlign: "center" }]}>
+                    {t("Device verification", "تأیید دستگاه")}
+                  </T>
+                  <T selectable style={{ textAlign: "center", color: c.muted }}>
+                    {verification.label} {verification.device || prefs.device}
+                  </T>
+                  <T style={{ textAlign: "center" }}>
+                    {
+                      {
+                        intro: prefs.verified
+                          ? t("This session is verified", "این نشست تأیید شده است")
+                          : t(
+                              "Open another signed-in device you trust.",
+                              "دستگاه دیگری را که قبلاً با همین حساب وارد شده‌اید باز کنید.",
+                            ),
+                        incoming: t(
+                          "Only accept if you initiated this on your other device.",
+                          "فقط اگر خودتان از دستگاه دیگر درخواست داده‌اید، آن را بپذیرید.",
+                        ),
+                        waiting: t("Continue on the other device…", "در دستگاه دیگر ادامه بدهید…"),
+                        compare: t(
+                          "Check every symbol or number in order on both devices.",
+                          "همهٔ شکلک‌ها یا عددها را به‌ترتیب در هر دو دستگاه مقایسه کنید.",
+                        ),
+                        confirming: t("Waiting for confirmation…", "منتظر تأیید دستگاه دیگر…"),
+                        failed: t("Verification failed", "تأیید انجام نشد"),
+                        cancelled: t("Verification cancelled", "تأیید لغو شد"),
+                        done: t("Device verified", "دستگاه تأیید شد"),
+                      }[verification.step]
+                    }
+                  </T>
+                  {verification.step === "compare" && (
+                    <>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          direction: "ltr",
+                          justifyContent: "space-evenly",
+                        }}
+                      >
+                        {verification.values.map((v, i) => (
+                          <Text key={i} style={{ color: c.ink, fontSize: 23 }}>
+                            {v}
+                          </Text>
+                        ))}
+                      </View>
+                      <Action label={t("They match", "یکسان‌اند")} onPress={() => verify("yes")} />
+                      <Action
+                        label={t("They don't match", "متفاوت‌اند")}
+                        onPress={() => verify("no")}
+                      />
+                    </>
+                  )}
+                  {verification.step === "intro" && !prefs.verified && (
+                    <Action
+                      label={t("Request verification", "درخواست تأیید")}
+                      onPress={() => verify("request")}
+                    />
+                  )}
+                  {verification.step === "incoming" && (
+                    <Action label={t("Accept", "پذیرفتن")} onPress={() => verify("accept")} />
+                  )}
+                  <Action
+                    label={
+                      ["waiting", "incoming", "compare", "confirming"].includes(verification.step)
+                        ? t("Cancel", "لغو")
+                        : t("Close", "بستن")
+                    }
+                    onPress={back}
+                  />
+                </View>
+              )}
               {sheet === "menu" && (
                 <>
                   <View
@@ -1157,6 +1449,46 @@ function App({ language, darkTheme }) {
                       {data.user}
                     </T>
                   </View>
+                  {option(
+                    "lock",
+                    prefs.locked
+                      ? t("Disable PIN lock", "برداشتن رمز برنامه")
+                      : t("Set app PIN", "رمز گذاشتن روی برنامه"),
+                    () => {
+                      close();
+                      send({ op: "lock" });
+                    },
+                  )}
+                  {option(
+                    "bell",
+                    prefs.alerts
+                      ? t("Disable background alerts", "قطع اعلان‌های پس‌زمینه")
+                      : t("Background notifications", "اعلان‌های پس‌زمینه"),
+                    () =>
+                      prefs.alerts
+                        ? alerts()
+                        : Alert.alert(
+                            t("Background sync", "همگام‌سازی در پس‌زمینه"),
+                            t(
+                              "Keeps a notification visible while receiving messages. May use more battery.",
+                              "برای دریافت پیام‌ها یک اعلان دائمی نمایش داده می‌شود. ممکن است مصرف باتری بیشتر شود.",
+                            ),
+                            [
+                              { text: t("Cancel", "انصراف") },
+                              { text: t("Enable", "فعال کردن"), onPress: alerts },
+                            ],
+                          ),
+                  )}
+                  {option(
+                    "shield_check",
+                    prefs.verified
+                      ? t("Verified device", "دستگاه تأییدشده")
+                      : t("Verify device", "تأیید دستگاه"),
+                    () => {
+                      setVerification({ step: "intro" });
+                      setSheet("verification");
+                    },
+                  )}
                   {option("user_round", t("My profile", "پروفایل من"), () => dialog("account"))}
                   {option("ban", t("Ignored users", "افراد مسدودشده"), () => dialog("ignored"))}
                   {option("check_check", t("Mark all as read", "خواندن همه"), () =>
@@ -1264,6 +1596,11 @@ function App({ language, darkTheme }) {
               )}
               {more && (
                 <>
+                  {more.status === "not_sent" &&
+                    option("refresh_cw", t("Retry", "ارسال دوباره"), () => {
+                      close();
+                      send({ op: "retry", room: id, event: more.id });
+                    })}
                   {!more.status && emojis(6, (i) => react(more, i))}
                   <T
                     numberOfLines={2}

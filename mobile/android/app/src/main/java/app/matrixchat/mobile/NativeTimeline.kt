@@ -46,11 +46,13 @@ internal class NativeTimeline(private val user: String, private val changed: (Na
             .put("avatar",profile?.avatarUrl).put("text",body).put("ts",e.timestamp.toLong())
             .put("encrypted",msg.kind is MsgLikeKind.UnableToDecrypt).put("reply",msg.inReplyTo?.eventId())
             .put("editable",e.isEditable).put("media",source!=null).put("image",type is MessageType.Image)
+            .put("audio",type is MessageType.Audio)
+            .put("duration",(type as? MessageType.Audio)?.content?.info?.duration?.seconds)
             .put("read",e.readReceipts.keys.any { it != user }).put("status",when(e.localSendState) {
                 is EventSendState.SendingFailed -> "not_sent"
                 is EventSendState.NotSentYet -> "sending"
                 else -> if(id.startsWith("$")) null else "sending"
-            }).put("reactions",JSONArray(msg.reactions.map { r ->
+            }).put("reactions",JSONArray(e.reactions.map { r ->
                 JSONObject().put("key",r.key).put("count",r.senders.size).put("mine",r.senders.any { it.senderId == user })
             }))
     }

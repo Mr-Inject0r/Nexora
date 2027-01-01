@@ -1,19 +1,27 @@
+buildscript {
+    repositories { mavenCentral(); google() }
+    dependencies {
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.10'
+        classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.4.10'
+    }
+}
 plugins { id 'com.android.application' version '9.2.1' }
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 android {
     namespace 'app.matrixchat.mobile'
     ndkVersion '28.2.13676358'
-    buildFeatures { prefab true }
+    buildFeatures { prefab true; compose true }
     externalNativeBuild { cmake { path 'CMakeLists.txt'; version '3.22.1' } }
     sourceSets.main.assets.srcDirs = ['src/native/assets']
     sourceSets.main.res.srcDir 'src/native/res'
-    compileSdk 36
+    compileSdk 37
     defaultConfig {
         applicationId 'app.matrixchat.nexora'
         externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_shared' } }
         minSdk 26
         targetSdk 35
-        versionCode 1123208
-        versionName '0.4.0-beta.1'
+        versionCode 1123209
+        versionName '0.5.0-beta.1'
         ndk { abiFilters 'armeabi-v7a','arm64-v8a','x86','x86_64' }
     }
     buildTypes { release { signingConfig signingConfigs.debug } }
@@ -24,8 +32,15 @@ android {
     }
 }
 dependencies {
-    implementation 'org.matrix.rustcomponents:sdk-android:26.07.28'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation 'org.matrix.rustcomponents:sdk-android:26.12.17'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+    implementation 'io.element.android:element-call:0.2.0'
+    implementation 'io.element.android:element-call-ui:0.2.0'
+    implementation 'com.jakewharton.timber:timber:5.0.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0'
+    implementation platform('androidx.compose:compose-bom:2026.08.00')
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.13.0'
     implementation 'com.facebook.react:react-android:0.87.1'
     implementation 'com.facebook.hermes:hermes-android:250829098.0.17'
 }

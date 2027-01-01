@@ -43,7 +43,7 @@ Synapse manages accounts and delivers messages. Nexora is the app you use to cha
 
 ## Downloads
 
-**[Android 0.4 preview · Native Matrix client](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.4.0-beta.1/Nexora-Native-android.apk)** · [SHA-256](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.4.0-beta.1/Nexora-Native-android.apk.sha256) · [Build and limitations](mobile/README.md)
+**[Android 0.5 preview · Native Matrix client](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.5.0-beta.1/Nexora-Native-android.apk)** · [SHA-256](https://github.com/Mr-Inject0r/Nexora/releases/download/v0.5.0-beta.1/Nexora-Native-android.apk.sha256) · [Build and limitations](mobile/README.md)
 
 <p align="center">
   <img src="assets/screens/native-rooms.png" width="29%" alt="Rooms">
@@ -57,7 +57,9 @@ Use **Rooms** to create a private room or explore your server’s public directo
 
 Nexora now connects directly to Matrix through the native Rust SDK. No WebView is bundled. Some servers use the system browser for authorization.
 
-**Keep your recovery key.** The app updates native 0.3 in place and installs alongside the older 0.2 client. This development-signed preview has no calls, voice recording or background push. Use a test account.
+The microphone beside the composer records voice notes. The phone and camera buttons open native MatrixRTC calls. In the menu, you can verify a device, set a six-digit app PIN and turn on background message alerts.
+
+**Preview limitations.** Calls require a compatible MatrixRTC service and run on ARM and x86_64. The APK also supports 32-bit x86 for messaging. Background sync shows a persistent notification and stops if Android kills the process. Use a test account and keep your recovery key. This development-signed APK updates native 0.4.
 
 [Previous Android 0.2 release](https://github.com/Mr-Inject0r/Nexora/releases/tag/v0.2.0-beta.1)
 

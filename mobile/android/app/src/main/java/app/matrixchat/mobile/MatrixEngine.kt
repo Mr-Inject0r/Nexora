@@ -31,10 +31,12 @@ class MatrixEngine(private val context: ReactApplicationContext) {
     private var sso: SsoHandler? = null
     private var awaiting = false
     private var sync: TaskHandle? = null
+    private var watchdog: Job? = null
+    @Volatile private var lastSync = 0L
     private var listener: TaskHandle? = null
     private var timeline: Timeline? = null
     private var rows: NativeTimeline? = null
-    private var selected: String? = null
+    @Volatile private var selected: String? = null
     private var roomList = JSONArray()
     private var spaces = JSONArray()
     private val requests = kotlinx.coroutines.sync.Semaphore(3)
@@ -63,16 +65,28 @@ class MatrixEngine(private val context: ReactApplicationContext) {
     private var pendingFile: JSONObject? = null
     private var pendingSave: MediaSource? = null
     private var historyDone = false
+    private val app = context.applicationContext as Nexora
+    private val voice = Voice(context,scope,::emit)
+    private var verification: Verification? = null
+    private val foreground = object : com.facebook.react.bridge.LifecycleEventListener {
+        override fun onHostResume() {
+            if (client != null && MessageService.enabled(context) && !MessageService.running)
+                runCatching { MessageService.set(context,true) }
+        }
+        override fun onHostPause() { voice.cancel() }
+        override fun onHostDestroy() { voice.cancel() }
+    }
     private val prefs = context.getSharedPreferences("ui",0)
     private fun emit(value: JSONObject) {
         if (scope.isActive) context.emitDeviceEvent("matrixState",value.toString())
     }
 
     init {
+        context.addLifecycleEventListener(foreground)
         scope.launch {
             for(q in commands) {
                 try {
-                    withTimeout(if(q.optString("op")=="upload") 120000L else 40000L) { runCommand(q) }
+                    withTimeout(if(q.optString("op") in listOf("upload","voiceSend")) 120000L else 40000L) { runCommand(q) }
                     if(q.has("id")) emit(event("ack").put("id",q.getString("id")).put("ok",true))
                 } catch (e: Exception) {
                     if (!isActive) break
@@ -95,6 +109,11 @@ class MatrixEngine(private val context: ReactApplicationContext) {
         if (!commands.trySend(q).isSuccess) emit(event("error").put("op","busy"))
     }
     fun close() {
+        context.removeLifecycleEventListener(foreground)
+        verification?.stop()
+        voice.cancel()
+        context.runOnUiQueueThread { app.calls.close() }
+        context.stopService(Intent(context,MessageService::class.java))
         listener?.cancel()
         sync?.cancel()
         scope.cancel()
@@ -121,14 +140,43 @@ class MatrixEngine(private val context: ReactApplicationContext) {
         login=null
         awaiting=false
         sso=null
+        verification = Verification(c,scope,::emit).also { it.listen() }
+        scope.launch {
+            try {
+                c.registerNotificationHandler(Incoming(c.userId()) { room,call ->
+                    context.runOnUiQueueThread {
+                        if (client !== c) return@runOnUiQueueThread
+                        val visible = (context.currentActivity as? MainActivity)?.ready() == true
+                        if (call && visible) emit(event("ring").put("room",room))
+                        else if (!visible || room != selected) runCatching { MessageService.alert(context,room,call) }
+                    }
+                })
+            } catch (_: Exception) { if(client === c) emit(event("error").put("op","alerts")) }
+        }
+        withContext(Dispatchers.Main) { foreground.onHostResume() }
+        startSync(c)
+        watchdog?.cancel()
+        watchdog = scope.launch {
+            while (isActive && client === c) {
+                delay(45000)
+                if (android.os.SystemClock.elapsedRealtime()-lastSync > 90000)
+                    commands.send(event("watchdog").put("op","watchdog"))
+            }
+        }
+        publish()
+        loadRooms(c)
+    }
+    private fun startSync(c: Client) {
+        sync?.cancel()
+        lastSync = android.os.SystemClock.elapsedRealtime()
         sync = c.syncV2(SyncSettingsV2(timeoutMs=30000uL),object: SyncListenerV2 {
             override fun onUpdate(response: SyncResponseV2) {
+                if (client !== c) return
+                lastSync = android.os.SystemClock.elapsedRealtime()
                 (response.rooms.joined + response.rooms.left).forEach { previews.remove(it) }
                 refresh.trySend(Unit)
             }
         })
-        publish()
-        loadRooms(c)
     }
     // /sync v2 may deliver membership before it has populated latestEvent().
     // Load missing previews only for visible rows, with two requests at most.
@@ -189,6 +237,7 @@ class MatrixEngine(private val context: ReactApplicationContext) {
                     .put("avatar",info.avatarUrl).put("unread",info.numUnreadMessages.toLong())
                     .put("encrypted",info.encryptionState==EncryptionState.ENCRYPTED)
                     .put("members",info.joinedMembersCount.toLong()).put("direct",direct)
+                    .put("calling",!space && r.hasActiveRoomCall())
                     .put("space",space).put("favorite",info.isFavourite).put("alias",info.canonicalAlias)
                     .put("marked",info.isMarkedUnread).put("pinIds",JSONArray(info.pinnedEventIds.orEmpty()))
                     .put("peer",if(direct) peer(r,info) else null)
@@ -208,6 +257,7 @@ class MatrixEngine(private val context: ReactApplicationContext) {
             .put("historyDone",historyDone).put("offline",!connected))
     }
     private fun clearRoom() {
+        voice.cancel()
         listener?.cancel()
         listener=null
         timeline=null
@@ -221,6 +271,8 @@ class MatrixEngine(private val context: ReactApplicationContext) {
         clearRoom()
         if(id.isBlank() || id=="null") { publish();return }
         val room=requireNotNull(c.getRoom(id))
+        check(!room.isSpace())
+        MessageService.read(context,id)
         selected=id
         if(room.membership()!=Membership.JOINED) { publish();return }
         val t=room.timeline()
@@ -334,6 +386,17 @@ class MatrixEngine(private val context: ReactApplicationContext) {
             } finally { thumbnails.release() }
         }
     }
+    // Android can deliver the permission result before the permission window has lost focus.
+    private suspend fun visibleActivity(): MainActivity = withContext(Dispatchers.Main) {
+        val screen = context.currentActivity as MainActivity
+        withTimeout(2000) {
+            while (!screen.ready()) {
+                check(context.currentActivity === screen && !screen.isLocked && !screen.isFinishing)
+                delay(32)
+            }
+        }
+        screen
+    }
     private suspend fun runCommand(q: JSONObject) {
         val op=q.getString("op")
         if(op=="sync") {
@@ -352,6 +415,30 @@ class MatrixEngine(private val context: ReactApplicationContext) {
         val id=q.optString("room")
         val eid=q.optString("event")
         when(op) {
+            "watchdog" -> if(android.os.SystemClock.elapsedRealtime()-lastSync > 90000) {
+                connected=false
+                publish()
+                startSync(c)
+            }
+            "settings" -> {
+                val pinEnabled = context.getSharedPreferences("app_gate",0).contains("tag")
+                emit(event("settings").put("locked",pinEnabled).put("alerts",MessageService.running)
+                    .put("device",c.deviceId()).put("verified",c.encryption().verificationState()==VerificationState.VERIFIED))
+            }
+            "notification" -> withContext(Dispatchers.Main) {
+                (context.currentActivity as? MainActivity)?.takeRoom()?.let { room ->
+                    if (room.startsWith("!") && room.length<=255) emit(event("notice").put("room",room))
+                }
+            }
+            "alerts" -> withContext(Dispatchers.Main) {
+                MessageService.set(context,q.getBoolean("enabled"))
+                command("""{"op":"settings"}""")
+            }
+            "lock" -> withContext(Dispatchers.Main) {
+                (context.currentActivity as MainActivity).configureLock()
+            }
+            "verify" -> requireNotNull(verification).action(q.getString("action"),q.optString("proof"))
+            "audioStop" -> voice.cancel()
             "rooms" -> { connected=true;loadRooms(c) }
             "preview" -> preview(c,id)
             "update" -> if(id==selected) {
@@ -364,6 +451,13 @@ class MatrixEngine(private val context: ReactApplicationContext) {
             "open" -> open(c,id)
             "logout" -> {
                 c.logout()
+                watchdog?.cancel()
+                verification?.stop()
+                verification=null
+                withContext(Dispatchers.Main) {
+                    MessageService.set(context,false)
+                    app.calls.close()
+                }
                 sync?.cancel()
                 clearRoom()
                 client=null
@@ -415,6 +509,22 @@ class MatrixEngine(private val context: ReactApplicationContext) {
                         publish()
                         emit(event("older"))
                     }
+                    "call" -> {
+                        voice.cancel()
+                        try {
+                            app.calls.show(c,id,q.optBoolean("video"),q.optBoolean("joining"),visibleActivity())
+                        } catch (_: LinkageError) { error("Unsupported RTC runtime") }
+                    }
+                    "voiceStart" -> withContext(Dispatchers.Main) {
+                        check(visibleActivity().ready() && app.calls.controller?.state?.value == null)
+                        voice.start(id)
+                    }
+                    "retry" -> {
+                        check(t.retrySend(EventOrTransactionId.TransactionId(eid),SendTarget.Event))
+                        c.getRoom(id)?.enableSendQueue(true)
+                    }
+                    "voiceSend" -> voice.send(id,q.optString("reply").ifBlank { null },t)
+                    "play" -> voice.play(c,eid,requireNotNull(rows?.source(eid)))
                     "attach" -> { pendingFile=q;picker(false,"") }
                     "upload" -> upload(Uri.parse(q.getString("uri")),t)
                     "download" -> {
@@ -426,7 +536,7 @@ class MatrixEngine(private val context: ReactApplicationContext) {
                         pendingSave=null
                         val uri=Uri.parse(q.getString("uri"))
                         require(uri.scheme=="content")
-                        c.getMediaFile(src,null,"application/octet-stream",false,context.cacheDir.path).use { handle ->
+                        c.getMediaFile(src,null,"application/octet-stream",false,context.cacheDir.path,null).use { handle ->
                             File(handle.path()).inputStream().use { input ->
                                 requireNotNull(context.contentResolver.openOutputStream(uri)).use { input.copyTo(it) }
                             }
